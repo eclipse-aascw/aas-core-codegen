@@ -3,6 +3,12 @@
     Please keep this file at 72 line width so that we can copy-paste
     the release logs directly into commit messages.
 
+0.0.27rc7 (2026-11-29)
+======================
+We pre-release with JSON object keys verified per key type in the
+generated Python code, so that the constraints on differently keyed
+JSON objects are all checked.
+
 0.0.27rc6 (2026-11-29)
 ======================
 We pre-release with public JSON values checked for safe integers and
