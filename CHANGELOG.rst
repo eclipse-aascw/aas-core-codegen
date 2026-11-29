@@ -3,6 +3,13 @@
     Please keep this file at 72 line width so that we can copy-paste
     the release logs directly into commit messages.
 
+0.0.27rc6 (2026-11-29)
+======================
+We pre-release with public JSON values checked for safe integers and
+Python semantics for negative indices at run time. The files carry
+REUSE-compliant copyright and license headers. We fix numerous issues
+in the generated C#, Java and Go code and their tests.
+
 0.0.27rc5 (2026-10-31)
 ======================
 We pre-release with JSON null in JSON-able values and negated None
