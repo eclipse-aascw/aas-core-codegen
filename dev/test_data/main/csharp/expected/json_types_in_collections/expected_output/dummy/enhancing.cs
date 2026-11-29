@@ -69,9 +69,31 @@ namespace dummy
                 set => _instance.OptionalObject = value;
             }
 
+            public List<Nodes.JsonObject>? NonEmptyKeyObjects
+            {
+                get => _instance.NonEmptyKeyObjects;
+                set => _instance.NonEmptyKeyObjects = value;
+            }
+
+            public List<Nodes.JsonObject>? ShortKeyObjects
+            {
+                get => _instance.ShortKeyObjects;
+                set => _instance.ShortKeyObjects = value;
+            }
+
             public IEnumerable<Nodes.JsonObject> OverOptionalObjectsOrEmpty()
             {
                 return _instance.OverOptionalObjectsOrEmpty();
+            }
+
+            public IEnumerable<Nodes.JsonObject> OverNonEmptyKeyObjectsOrEmpty()
+            {
+                return _instance.OverNonEmptyKeyObjectsOrEmpty();
+            }
+
+            public IEnumerable<Nodes.JsonObject> OverShortKeyObjectsOrEmpty()
+            {
+                return _instance.OverShortKeyObjectsOrEmpty();
             }
 
             public Nodes.JsonObject OptionalObjectOrDefault()

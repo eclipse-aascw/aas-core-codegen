@@ -212,6 +212,34 @@ class RecursiveVerification : public IVerification {
   const std::shared_ptr<types::IClass>& instance_;
 };  // class RecursiveVerification
 
+// region Verification of constrained primitives
+
+/**
+ * \brief Verify that the invariants hold for \p that value.
+ *
+ * The \p that value should outlive the verification.
+ *
+ * \param that value to be verified
+ * \return Iterable over constraint violations
+ */
+std::unique_ptr<IVerification> VerifyNonEmptyKey(
+  const std::wstring& that
+);
+
+/**
+ * \brief Verify that the invariants hold for \p that value.
+ *
+ * The \p that value should outlive the verification.
+ *
+ * \param that value to be verified
+ * \return Iterable over constraint violations
+ */
+std::unique_ptr<IVerification> VerifyShortKey(
+  const std::wstring& that
+);
+
+// endregion Verification of constrained primitives
+
 }  // namespace verification
 /**@}*/
 

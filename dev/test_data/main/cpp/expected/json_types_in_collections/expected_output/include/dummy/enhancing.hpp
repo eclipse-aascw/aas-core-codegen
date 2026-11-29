@@ -142,6 +142,46 @@ class EnhancedSomething
     instance_->set_optional_object(value);
   }
 
+  const common::optional<
+    std::vector<nlohmann::json>
+  >& non_empty_key_objects() const override {
+    return instance_->non_empty_key_objects();
+  }
+
+  common::optional<
+    std::vector<nlohmann::json>
+  >& mutable_non_empty_key_objects() override {
+    return instance_->mutable_non_empty_key_objects();
+  }
+
+  void set_non_empty_key_objects(
+    common::optional<
+      std::vector<nlohmann::json>
+    > value
+  ) override {
+    instance_->set_non_empty_key_objects(value);
+  }
+
+  const common::optional<
+    std::vector<nlohmann::json>
+  >& short_key_objects() const override {
+    return instance_->short_key_objects();
+  }
+
+  common::optional<
+    std::vector<nlohmann::json>
+  >& mutable_short_key_objects() override {
+    return instance_->mutable_short_key_objects();
+  }
+
+  void set_short_key_objects(
+    common::optional<
+      std::vector<nlohmann::json>
+    > value
+  ) override {
+    instance_->set_short_key_objects(value);
+  }
+
   nlohmann::json OptionalObjectOrDefault() const override {
     return instance_->OptionalObjectOrDefault();
   }

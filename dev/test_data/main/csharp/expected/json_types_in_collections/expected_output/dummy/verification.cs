@@ -93,6 +93,30 @@ namespace dummy
                         yield return error;
                     }
                 }
+
+                if (that.NonEmptyKeyObjects != null)
+                {
+                    foreach (
+                        var error in Verification.Verify_ListOf_jsonObjectByNonEmptyKey(
+                            that.NonEmptyKeyObjects))
+                    {
+                        error.PrependSegment(
+                            new Reporting.NameSegment("nonEmptyKeyObjects"));
+                        yield return error;
+                    }
+                }
+
+                if (that.ShortKeyObjects != null)
+                {
+                    foreach (
+                        var error in Verification.Verify_ListOf_jsonObjectByShortKey(
+                            that.ShortKeyObjects))
+                    {
+                        error.PrependSegment(
+                            new Reporting.NameSegment("shortKeyObjects"));
+                        yield return error;
+                    }
+                }
             }
         }  // private class Transformer
 
@@ -107,6 +131,34 @@ namespace dummy
             foreach (var error in _transformer.Transform(that))
             {
                 yield return error;
+            }
+        }
+
+        /// <summary>
+        /// Verify the constraints of <paramref name="that" />.
+        /// </summary>
+        public static IEnumerable<Reporting.Error> VerifyNonEmptyKey (
+            string that)
+        {
+            if (!(Common.StringHelpers.Len(that) > 0))
+            {
+                yield return new Reporting.Error(
+                    "Invariant violated:\n" +
+                    "At least one character");
+            }
+        }
+
+        /// <summary>
+        /// Verify the constraints of <paramref name="that" />.
+        /// </summary>
+        public static IEnumerable<Reporting.Error> VerifyShortKey (
+            string that)
+        {
+            if (!(Common.StringHelpers.Len(that) <= 3))
+            {
+                yield return new Reporting.Error(
+                    "Invariant violated:\n" +
+                    "At most three characters");
             }
         }
 
@@ -181,6 +233,72 @@ namespace dummy
                     error.PrependSegment(
                         new Reporting.IndexSegment(index));
                     yield return error;
+                }
+                index++;
+            }
+        }
+
+        /// <summary>
+        /// Verify the items of <paramref name="that" /> recursively.
+        /// </summary>
+        private static IEnumerable<Reporting.Error> Verify_ListOf_jsonObjectByNonEmptyKey(
+            List<Nodes.JsonObject> that)
+        {
+            int index = 0;
+            foreach (var item in that)
+            {
+                foreach (
+                    var error in JsonValueVerification.Verify(
+                        item, JsonValueVerification.ExpectedShape.Object))
+                {
+                    error.PrependSegment(
+                        new Reporting.IndexSegment(index));
+                    yield return error;
+                }
+
+                foreach (var member in item)
+                {
+                    foreach (var error in Verification.VerifyNonEmptyKey(member.Key))
+                    {
+                        error.PrependSegment(
+                            new Reporting.KeySegment(member.Key));
+                        error.PrependSegment(
+                            new Reporting.IndexSegment(index));
+                        yield return error;
+                    }
+                }
+                index++;
+            }
+        }
+
+        /// <summary>
+        /// Verify the items of <paramref name="that" /> recursively.
+        /// </summary>
+        private static IEnumerable<Reporting.Error> Verify_ListOf_jsonObjectByShortKey(
+            List<Nodes.JsonObject> that)
+        {
+            int index = 0;
+            foreach (var item in that)
+            {
+                foreach (
+                    var error in JsonValueVerification.Verify(
+                        item, JsonValueVerification.ExpectedShape.Object))
+                {
+                    error.PrependSegment(
+                        new Reporting.IndexSegment(index));
+                    yield return error;
+                }
+
+                foreach (var member in item)
+                {
+                    foreach (var error in Verification.VerifyShortKey(member.Key))
+                    {
+                        error.PrependSegment(
+                            new Reporting.KeySegment(member.Key));
+                        error.PrependSegment(
+                            new Reporting.IndexSegment(index));
+                        yield return error;
+                    }
                 }
                 index++;
             }

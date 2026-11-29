@@ -67,6 +67,38 @@ func deepEqualSomething(
 		}
 	}
 
+	thatNonEmptyKeyObjects := that.NonEmptyKeyObjects()
+	otherNonEmptyKeyObjects := other.NonEmptyKeyObjects()
+	if
+		(thatNonEmptyKeyObjects == nil && otherNonEmptyKeyObjects != nil) ||
+		(thatNonEmptyKeyObjects != nil && otherNonEmptyKeyObjects == nil) {
+		return false
+	}
+	if thatNonEmptyKeyObjects != nil {
+		if !deepEqualListOf_jsonObject(
+			thatNonEmptyKeyObjects,
+			otherNonEmptyKeyObjects,
+		) {
+			return false
+		}
+	}
+
+	thatShortKeyObjects := that.ShortKeyObjects()
+	otherShortKeyObjects := other.ShortKeyObjects()
+	if
+		(thatShortKeyObjects == nil && otherShortKeyObjects != nil) ||
+		(thatShortKeyObjects != nil && otherShortKeyObjects == nil) {
+		return false
+	}
+	if thatShortKeyObjects != nil {
+		if !deepEqualListOf_jsonObject(
+			thatShortKeyObjects,
+			otherShortKeyObjects,
+		) {
+			return false
+		}
+	}
+
 	return true
 }
 

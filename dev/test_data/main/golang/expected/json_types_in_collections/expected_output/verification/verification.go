@@ -269,6 +269,40 @@ func VerifySomething(
 		}
 	}
 
+	if that.NonEmptyKeyObjects() != nil {
+		abort = verifyListOf_jsonObjectByNonEmptyKey(
+			that.NonEmptyKeyObjects(),
+			func(err *VerificationError) bool {
+				err.Path.PrependName(
+					&ourreporting.NameSegment{
+						Name: "NonEmptyKeyObjects",
+					},
+				)
+				return onError(err)
+			},
+		)
+		if abort {
+			return
+		}
+	}
+
+	if that.ShortKeyObjects() != nil {
+		abort = verifyListOf_jsonObjectByShortKey(
+			that.ShortKeyObjects(),
+			func(err *VerificationError) bool {
+				err.Path.PrependName(
+					&ourreporting.NameSegment{
+						Name: "ShortKeyObjects",
+					},
+				)
+				return onError(err)
+			},
+		)
+		if abort {
+			return
+		}
+	}
+
 	return
 }
 
@@ -366,6 +400,150 @@ func verifyListOf_jsonObject(
 				)
 				return onError(err)
 			},
+		)
+		if abort {
+			return
+		}
+	}
+
+	return
+}
+
+// Verify the items of `that` recursively.
+func verifyListOf_jsonObjectByNonEmptyKey(
+	that []ourtypes.JsonObject,
+	onError func(*VerificationError) bool,
+) (abort bool) {
+	for i, item := range that {
+		abort = verifyJsonObject(
+			item,
+			func(err *VerificationError) bool {
+				err.Path.PrependIndex(
+					&ourreporting.IndexSegment{
+						Index: i,
+					},
+				)
+				return onError(err)
+			},
+		)
+		if abort {
+			return
+		}
+
+		for _, key := range sortedKeysOfJsonObject(item) {
+			abort = VerifyNonEmptyKey(
+				key,
+				func(err *VerificationError) bool {
+					err.Path.PrependKey(
+						&ourreporting.KeySegment{
+							Key: key,
+						},
+					)
+					err.Path.PrependIndex(
+						&ourreporting.IndexSegment{
+							Index: i,
+						},
+					)
+					return onError(err)
+				},
+			)
+			if abort {
+				return
+			}
+		}
+	}
+
+	return
+}
+
+// Verify the items of `that` recursively.
+func verifyListOf_jsonObjectByShortKey(
+	that []ourtypes.JsonObject,
+	onError func(*VerificationError) bool,
+) (abort bool) {
+	for i, item := range that {
+		abort = verifyJsonObject(
+			item,
+			func(err *VerificationError) bool {
+				err.Path.PrependIndex(
+					&ourreporting.IndexSegment{
+						Index: i,
+					},
+				)
+				return onError(err)
+			},
+		)
+		if abort {
+			return
+		}
+
+		for _, key := range sortedKeysOfJsonObject(item) {
+			abort = VerifyShortKey(
+				key,
+				func(err *VerificationError) bool {
+					err.Path.PrependKey(
+						&ourreporting.KeySegment{
+							Key: key,
+						},
+					)
+					err.Path.PrependIndex(
+						&ourreporting.IndexSegment{
+							Index: i,
+						},
+					)
+					return onError(err)
+				},
+			)
+			if abort {
+				return
+			}
+		}
+	}
+
+	return
+}
+
+// Verify the constraints of `that` value.
+//
+// You have to supply the callback `onError` to iterate over the errors.
+// If `onError` returns abort `true`, this function will abort
+// further verification as well, and return abort `true`. Otherwise,
+// abort `false` is returned.
+func VerifyNonEmptyKey(
+	that string,
+	onError func(*VerificationError) bool,
+) (abort bool) {
+	abort = false
+
+	if !(ourcommon.LenStr(that) > 0) {
+		abort = onError(
+			newVerificationError(
+				"At least one character",),
+		)
+		if abort {
+			return
+		}
+	}
+
+	return
+}
+
+// Verify the constraints of `that` value.
+//
+// You have to supply the callback `onError` to iterate over the errors.
+// If `onError` returns abort `true`, this function will abort
+// further verification as well, and return abort `true`. Otherwise,
+// abort `false` is returned.
+func VerifyShortKey(
+	that string,
+	onError func(*VerificationError) bool,
+) (abort bool) {
+	abort = false
+
+	if !(ourcommon.LenStr(that) <= 3) {
+		abort = onError(
+			newVerificationError(
+				"At most three characters",),
 		)
 		if abort {
 			return

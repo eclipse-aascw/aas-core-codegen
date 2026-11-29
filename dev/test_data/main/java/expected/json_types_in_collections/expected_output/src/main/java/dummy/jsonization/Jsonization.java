@@ -433,6 +433,8 @@ public class Jsonization {
         Tuple4<String, JsonNode, ArrayNode, ObjectNode> theTupleWithJson = null;
         List<ObjectNode> theOptionalObjects = null;
         ObjectNode theOptionalObject = null;
+        List<ObjectNode> theNonEmptyKeyObjects = null;
+        List<ObjectNode> theShortKeyObjects = null;
 
         for (Iterator<Map.Entry<String, JsonNode>> iterator = node.properties().iterator(); iterator.hasNext(); ) {
           final Map.Entry<String, JsonNode> keyValue = iterator.next();
@@ -473,6 +475,22 @@ public class Jsonization {
               theOptionalObject = parsed.getResult();
               break;
             }
+            case "nonEmptyKeyObjects": {
+              final Reporting.Result<List<ObjectNode>> parsed = parseListOf_jsonObject(value);
+              if (parsed.isError()) {
+                return prependName(parsed, key);
+              }
+              theNonEmptyKeyObjects = parsed.getResult();
+              break;
+            }
+            case "shortKeyObjects": {
+              final Reporting.Result<List<ObjectNode>> parsed = parseListOf_jsonObject(value);
+              if (parsed.isError()) {
+                return prependName(parsed, key);
+              }
+              theShortKeyObjects = parsed.getResult();
+              break;
+            }
             default:
               return unexpectedProperty(key);
           }
@@ -490,7 +508,9 @@ public class Jsonization {
           theValues,
           theTupleWithJson,
           theOptionalObjects,
-          theOptionalObject));
+          theOptionalObject,
+          theNonEmptyKeyObjects,
+          theShortKeyObjects));
       }
     }
 
@@ -929,6 +949,14 @@ public class Jsonization {
         setOptionalProperty(
           result, "optionalObject", "getOptionalObject()",
           that.getOptionalObject(), _Transformer::jsonValueToJsonNode);
+
+        setOptionalProperty(
+          result, "nonEmptyKeyObjects", "getNonEmptyKeyObjects()",
+          that.getNonEmptyKeyObjects(), _Transformer::serializeListOf_jsonValue);
+
+        setOptionalProperty(
+          result, "shortKeyObjects", "getShortKeyObjects()",
+          that.getShortKeyObjects(), _Transformer::serializeListOf_jsonValue);
 
         return result;
       }

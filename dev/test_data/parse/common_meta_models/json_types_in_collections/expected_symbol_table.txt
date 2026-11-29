@@ -1,6 +1,64 @@
 UnverifiedSymbolTable(
   our_types=[
     ConcreteClass(
+      name='Non_empty_key',
+      inheritances=[
+        'str'],
+      properties=[],
+      methods=[],
+      invariants=[
+        Invariant(
+          description='At least one character',
+          body=textwrap.dedent("""\
+            Comparison(
+              left=FunctionCall(
+                name='len',
+                args=[
+                  Name(
+                    identifier='self',
+                    original_node=...)],
+                original_node=...),
+              op='GT',
+              right=Constant(
+                value=0,
+                original_node=...),
+              original_node=...)"""),
+          node=...)],
+      serialization=None,
+      description=None,
+      node=...,
+      properties_by_name=...,
+      methods_by_name=...),
+    ConcreteClass(
+      name='Short_key',
+      inheritances=[
+        'str'],
+      properties=[],
+      methods=[],
+      invariants=[
+        Invariant(
+          description='At most three characters',
+          body=textwrap.dedent("""\
+            Comparison(
+              left=FunctionCall(
+                name='len',
+                args=[
+                  Name(
+                    identifier='self',
+                    original_node=...)],
+                original_node=...),
+              op='LE',
+              right=Constant(
+                value=3,
+                original_node=...),
+              original_node=...)"""),
+          node=...)],
+      serialization=None,
+      description=None,
+      node=...,
+      properties_by_name=...,
+      methods_by_name=...),
+    ConcreteClass(
       name='Something',
       inheritances=[],
       properties=[
@@ -74,6 +132,48 @@ UnverifiedSymbolTable(
                 subscripts=[
                   AtomicTypeAnnotation(
                     identifier='str',
+                    node=...)],
+                node=...)],
+            node=...),
+          description=None,
+          json_name=None,
+          xml_name=None,
+          node=...),
+        Property(
+          name='non_empty_key_objects',
+          type_annotation=SubscriptedTypeAnnotation(
+            identifier='Optional',
+            subscripts=[
+              SubscriptedTypeAnnotation(
+                identifier='List',
+                subscripts=[
+                  SubscriptedTypeAnnotation(
+                    identifier='JSONObject',
+                    subscripts=[
+                      AtomicTypeAnnotation(
+                        identifier='Non_empty_key',
+                        node=...)],
+                    node=...)],
+                node=...)],
+            node=...),
+          description=None,
+          json_name=None,
+          xml_name=None,
+          node=...),
+        Property(
+          name='short_key_objects',
+          type_annotation=SubscriptedTypeAnnotation(
+            identifier='Optional',
+            subscripts=[
+              SubscriptedTypeAnnotation(
+                identifier='List',
+                subscripts=[
+                  SubscriptedTypeAnnotation(
+                    identifier='JSONObject',
+                    subscripts=[
+                      AtomicTypeAnnotation(
+                        identifier='Short_key',
+                        node=...)],
                     node=...)],
                 node=...)],
             node=...),
@@ -223,6 +323,46 @@ UnverifiedSymbolTable(
                     subscripts=[
                       AtomicTypeAnnotation(
                         identifier='str',
+                        node=...)],
+                    node=...)],
+                node=...),
+              default=Default(
+                node=...),
+              node=...),
+            Argument(
+              name='non_empty_key_objects',
+              type_annotation=SubscriptedTypeAnnotation(
+                identifier='Optional',
+                subscripts=[
+                  SubscriptedTypeAnnotation(
+                    identifier='List',
+                    subscripts=[
+                      SubscriptedTypeAnnotation(
+                        identifier='JSONObject',
+                        subscripts=[
+                          AtomicTypeAnnotation(
+                            identifier='Non_empty_key',
+                            node=...)],
+                        node=...)],
+                    node=...)],
+                node=...),
+              default=Default(
+                node=...),
+              node=...),
+            Argument(
+              name='short_key_objects',
+              type_annotation=SubscriptedTypeAnnotation(
+                identifier='Optional',
+                subscripts=[
+                  SubscriptedTypeAnnotation(
+                    identifier='List',
+                    subscripts=[
+                      SubscriptedTypeAnnotation(
+                        identifier='JSONObject',
+                        subscripts=[
+                          AtomicTypeAnnotation(
+                            identifier='Short_key',
+                            node=...)],
                         node=...)],
                     node=...)],
                 node=...),

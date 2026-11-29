@@ -20,7 +20,13 @@ Something::Something(
   common::optional<
     std::vector<nlohmann::json>
   > optional_objects,
-  common::optional<nlohmann::json> optional_object
+  common::optional<nlohmann::json> optional_object,
+  common::optional<
+    std::vector<nlohmann::json>
+  > non_empty_key_objects,
+  common::optional<
+    std::vector<nlohmann::json>
+  > short_key_objects
 ) {
   values_ = std::move(values);
 
@@ -29,6 +35,10 @@ Something::Something(
   optional_objects_ = std::move(optional_objects);
 
   optional_object_ = std::move(optional_object);
+
+  non_empty_key_objects_ = std::move(non_empty_key_objects);
+
+  short_key_objects_ = std::move(short_key_objects);
 }
 
 ModelType Something::model_type() const {
@@ -110,6 +120,46 @@ void Something::set_optional_object(
   common::optional<nlohmann::json> value
 ) {
   optional_object_ = value;
+}
+
+const common::optional<
+  std::vector<nlohmann::json>
+>& Something::non_empty_key_objects() const {
+  return non_empty_key_objects_;
+}
+
+common::optional<
+  std::vector<nlohmann::json>
+>& Something::mutable_non_empty_key_objects() {
+  return non_empty_key_objects_;
+}
+
+void Something::set_non_empty_key_objects(
+  common::optional<
+    std::vector<nlohmann::json>
+  > value
+) {
+  non_empty_key_objects_ = value;
+}
+
+const common::optional<
+  std::vector<nlohmann::json>
+>& Something::short_key_objects() const {
+  return short_key_objects_;
+}
+
+common::optional<
+  std::vector<nlohmann::json>
+>& Something::mutable_short_key_objects() {
+  return short_key_objects_;
+}
+
+void Something::set_short_key_objects(
+  common::optional<
+    std::vector<nlohmann::json>
+  > value
+) {
+  short_key_objects_ = value;
 }
 
 nlohmann::json Something::OptionalObjectOrDefault() const {

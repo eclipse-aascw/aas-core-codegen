@@ -113,6 +113,34 @@ class ISomething
     common::optional<nlohmann::json> value
   ) = 0;
 
+  virtual const common::optional<
+    std::vector<nlohmann::json>
+  >& non_empty_key_objects() const = 0;
+
+  virtual common::optional<
+    std::vector<nlohmann::json>
+  >& mutable_non_empty_key_objects() = 0;
+
+  virtual void set_non_empty_key_objects(
+    common::optional<
+      std::vector<nlohmann::json>
+    > value
+  ) = 0;
+
+  virtual const common::optional<
+    std::vector<nlohmann::json>
+  >& short_key_objects() const = 0;
+
+  virtual common::optional<
+    std::vector<nlohmann::json>
+  >& mutable_short_key_objects() = 0;
+
+  virtual void set_short_key_objects(
+    common::optional<
+      std::vector<nlohmann::json>
+    > value
+  ) = 0;
+
   /// \brief Return ISomething::optional_object if set, or the one from the tuple.
   virtual nlohmann::json OptionalObjectOrDefault() const = 0;
 
@@ -137,7 +165,13 @@ class Something
     common::optional<
       std::vector<nlohmann::json>
     > optional_objects = common::nullopt,
-    common::optional<nlohmann::json> optional_object = common::nullopt
+    common::optional<nlohmann::json> optional_object = common::nullopt,
+    common::optional<
+      std::vector<nlohmann::json>
+    > non_empty_key_objects = common::nullopt,
+    common::optional<
+      std::vector<nlohmann::json>
+    > short_key_objects = common::nullopt
   );
 
   ModelType model_type() const override;
@@ -211,6 +245,42 @@ class Something
 
   // endregion
 
+  // region Get and set non_empty_key_objects_
+
+  const common::optional<
+    std::vector<nlohmann::json>
+  >& non_empty_key_objects() const override;
+
+  common::optional<
+    std::vector<nlohmann::json>
+  >& mutable_non_empty_key_objects() override;
+
+  void set_non_empty_key_objects(
+    common::optional<
+      std::vector<nlohmann::json>
+    > value
+  ) override;
+
+  // endregion
+
+  // region Get and set short_key_objects_
+
+  const common::optional<
+    std::vector<nlohmann::json>
+  >& short_key_objects() const override;
+
+  common::optional<
+    std::vector<nlohmann::json>
+  >& mutable_short_key_objects() override;
+
+  void set_short_key_objects(
+    common::optional<
+      std::vector<nlohmann::json>
+    > value
+  ) override;
+
+  // endregion
+
   nlohmann::json OptionalObjectOrDefault() const override;
 
   ~Something() override = default;
@@ -230,6 +300,14 @@ class Something
   > optional_objects_;
 
   common::optional<nlohmann::json> optional_object_;
+
+  common::optional<
+    std::vector<nlohmann::json>
+  > non_empty_key_objects_;
+
+  common::optional<
+    std::vector<nlohmann::json>
+  > short_key_objects_;
 };
 
 // endregion

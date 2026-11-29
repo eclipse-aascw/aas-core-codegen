@@ -120,7 +120,9 @@ namespace dummy
                     that.Values,
                     that.TupleWithJson,
                     that.OptionalObjects,
-                    that.OptionalObject);
+                    that.OptionalObject,
+                    that.NonEmptyKeyObjects,
+                    that.ShortKeyObjects);
             }
         }  // internal class ShallowCopier
 
@@ -143,6 +145,12 @@ namespace dummy
                             ?? throw new System.InvalidOperationException(
                                 "Expected SerializeToNode to copy a non-null value, "
                                     + "but it returned null"))
+                        : null,
+                    (that.NonEmptyKeyObjects != null)
+                        ? Deep_ListOf_jsonObject(that.NonEmptyKeyObjects)
+                        : null,
+                    (that.ShortKeyObjects != null)
+                        ? Deep_ListOf_jsonObject(that.ShortKeyObjects)
                         : null
                 );
             }

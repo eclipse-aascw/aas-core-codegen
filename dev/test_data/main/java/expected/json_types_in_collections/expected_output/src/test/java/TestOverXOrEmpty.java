@@ -27,6 +27,34 @@ public class TestOverXOrEmpty {
       assertEquals(length , count.get());
     }
   } // public void testSomethingoverOptionalObjectsOrEmpty
+
+  @Test
+  public void testSomethingOverNonEmptyKeyObjectsOrEmpty() throws IOException {
+    for (Something instance : new Something[]
+    {
+      CommonJsonization.loadMinimalSomething(),
+      CommonJsonization.loadMaximalSomething()
+    }) {
+      int length = instance.getNonEmptyKeyObjects().map(elem -> elem.size()).orElse(0);
+      AtomicInteger count = new AtomicInteger();
+      instance.overNonEmptyKeyObjectsOrEmpty().forEach(i -> count.getAndIncrement());
+      assertEquals(length , count.get());
+    }
+  } // public void testSomethingoverNonEmptyKeyObjectsOrEmpty
+
+  @Test
+  public void testSomethingOverShortKeyObjectsOrEmpty() throws IOException {
+    for (Something instance : new Something[]
+    {
+      CommonJsonization.loadMinimalSomething(),
+      CommonJsonization.loadMaximalSomething()
+    }) {
+      int length = instance.getShortKeyObjects().map(elem -> elem.size()).orElse(0);
+      AtomicInteger count = new AtomicInteger();
+      instance.overShortKeyObjectsOrEmpty().forEach(i -> count.getAndIncrement());
+      assertEquals(length , count.get());
+    }
+  } // public void testSomethingoverShortKeyObjectsOrEmpty
 } // class TestOverXOrEmpty
 
 // package dummy.tests

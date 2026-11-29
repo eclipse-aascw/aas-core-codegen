@@ -136,12 +136,36 @@ export class Something extends Class {
 
   optionalObject: JsonObject | null;
 
+  nonEmptyKeyObjects: Array<JsonObject> | null;
+
+  shortKeyObjects: Array<JsonObject> | null;
+
   /**
    * Yield from {@link optionalObjects} if it is set, or yield nothing.
    */
   *overOptionalObjectsOrEmpty(): IterableIterator<JsonObject> {
     if (this.optionalObjects !== null) {
       yield * this.optionalObjects;
+    }
+    return;
+  }
+
+  /**
+   * Yield from {@link nonEmptyKeyObjects} if it is set, or yield nothing.
+   */
+  *overNonEmptyKeyObjectsOrEmpty(): IterableIterator<JsonObject> {
+    if (this.nonEmptyKeyObjects !== null) {
+      yield * this.nonEmptyKeyObjects;
+    }
+    return;
+  }
+
+  /**
+   * Yield from {@link shortKeyObjects} if it is set, or yield nothing.
+   */
+  *overShortKeyObjectsOrEmpty(): IterableIterator<JsonObject> {
+    if (this.shortKeyObjects !== null) {
+      yield * this.shortKeyObjects;
     }
     return;
   }
@@ -232,13 +256,17 @@ export class Something extends Class {
     values: Array<JsonValue>,
     tupleWithJson: [string, JsonValue, JsonArray, JsonObject],
     optionalObjects: Array<JsonObject> | null = null,
-    optionalObject: JsonObject | null = null
+    optionalObject: JsonObject | null = null,
+    nonEmptyKeyObjects: Array<JsonObject> | null = null,
+    shortKeyObjects: Array<JsonObject> | null = null
   ) {
     super();
     this.values = values;
     this.tupleWithJson = tupleWithJson;
     this.optionalObjects = optionalObjects;
     this.optionalObject = optionalObject;
+    this.nonEmptyKeyObjects = nonEmptyKeyObjects;
+    this.shortKeyObjects = shortKeyObjects;
   }
 }
 

@@ -92,9 +92,13 @@ func xmlTextContext(parent string, position int, name xml.Name) string {
 	switch parent {
 	case "class:Something":
 		switch name {
+		case (xml.Name{Space: "https://dummy.com", Local: "nonEmptyKeyObjects"}):
+			return "content:ListOf_jsonObject"
 		case (xml.Name{Space: "https://dummy.com", Local: "optionalObject"}):
 			return "content:jsonObject"
 		case (xml.Name{Space: "https://dummy.com", Local: "optionalObjects"}):
+			return "content:ListOf_jsonObject"
+		case (xml.Name{Space: "https://dummy.com", Local: "shortKeyObjects"}):
 			return "content:ListOf_jsonObject"
 		case (xml.Name{Space: "https://dummy.com", Local: "tupleWithJson"}):
 			return "tuple:TupleOf4_string_jsonValue_jsonArray_jsonObject"
@@ -971,6 +975,8 @@ func TestXmlRpcMemberOrderComparison(t *testing.T) {
 		{"Something.tuple_with_json/tuple[4]/object", "<something xmlns=\"https://dummy.com\"><tupleWithJson><v1>text</v1><v2><nil xmlns=\"\"/></v2><v3><data xmlns=\"\"/></v3><v4>", "</v4></tupleWithJson></something>", ""},
 		{"Something.optional_objects/list/object", "<something xmlns=\"https://dummy.com\"><optionalObjects><v>", "</v></optionalObjects></something>", "</v><v>"},
 		{"Something.optional_object/object", "<something xmlns=\"https://dummy.com\"><optionalObject>", "</optionalObject></something>", ""},
+		{"Something.non_empty_key_objects/list/object", "<something xmlns=\"https://dummy.com\"><nonEmptyKeyObjects><v>", "</v></nonEmptyKeyObjects></something>", "</v><v>"},
+		{"Something.short_key_objects/list/object", "<something xmlns=\"https://dummy.com\"><shortKeyObjects><v>", "</v></shortKeyObjects></something>", "</v><v>"},
 	} {
 		t.Run(path.name, func(t *testing.T) {
 			for _, c := range []struct {

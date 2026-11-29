@@ -50,6 +50,7 @@
 
 #pragma warning(push, 0)
 #include <cstdint>
+#include <cwchar>
 #pragma warning(pop)
 
 namespace dummy {
@@ -10103,6 +10104,19 @@ template<typename... T>
 size_t LenTuple(const std::tuple<T...>&) {
   return sizeof...(T);
 }
+
+/**
+ * Count the characters (code points) of \p text.
+ *
+ * We follow the Python implementation of `len`, since Python is the language of
+ * the meta-model specifications. Hence, a character beyond the Basic
+ * Multilingual Plane counts as one, unlike in `text.size()` on the platforms
+ * where `wchar_t` is a UTF-16 code unit, such as Windows.
+ *
+ * \param text to be measured
+ * \return the number of characters
+ */
+size_t LenStr(const std::wstring& text);
 
 /**
  * \brief Check that the integer \p value lies in the safe integer range

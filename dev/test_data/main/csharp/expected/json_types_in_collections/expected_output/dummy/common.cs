@@ -26,6 +26,66 @@ namespace dummy
         }  // public static class TupleHelpers
 
         /// <summary>
+        /// Provide string operations which follow the Python implementation, since
+        /// Python is the language of the meta-model specifications.
+        /// </summary>
+        /// <remarks>
+        /// The lengths and the positions count the characters (code points), and not
+        /// the UTF-16 code units of the C# strings. Hence, a character beyond the Basic
+        /// Multilingual Plane counts as one, though it takes two UTF-16 code units
+        /// (a surrogate pair).
+        /// </remarks>
+        public static class StringHelpers
+        {
+            /// <summary>
+            /// Check whether a surrogate pair starts at <paramref name="offset" />
+            /// in <paramref name="text" />.
+            /// </summary>
+            private static bool IsSurrogatePairAt(string text, int offset)
+            {
+                return (
+                    offset + 1 < text.Length
+                    && char.IsHighSurrogate(text[offset])
+                    && char.IsLowSurrogate(text[offset + 1])
+                );
+            }
+
+            /// <summary>
+            /// Count the characters of <paramref name="text" /> between the UTF-16
+            /// offsets <paramref name="startOffset" /> and <paramref name="endOffset" />.
+            /// </summary>
+            private static int CountCharacters(
+                string text,
+                int startOffset,
+                int endOffset
+            )
+            {
+                int count = 0;
+                int offset = startOffset;
+                while (offset < endOffset)
+                {
+                    offset += IsSurrogatePairAt(text, offset) ? 2 : 1;
+                    count++;
+                }
+
+                return count;
+            }
+
+            /// <summary>
+            /// Count the characters (code points) of <paramref name="text" />.
+            /// </summary>
+            /// <remarks>
+            /// We follow the Python implementation of <c>len</c>, since Python is
+            /// the language of the meta-model specifications. Hence, a character beyond
+            /// the Basic Multilingual Plane counts as one, unlike in <c>text.Length</c>.
+            /// </remarks>
+            public static int Len(string text)
+            {
+                return CountCharacters(text, 0, text.Length);
+            }
+        }  // public static class StringHelpers
+
+        /// <summary>
         /// Check whether <paramref name="value" /> is a safe integer, <em>i.e.</em>,
         /// whether it lies in the range [-2^53 + 1, 2^53 - 1].
         /// </summary>

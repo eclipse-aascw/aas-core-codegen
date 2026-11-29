@@ -403,6 +403,8 @@ public class Xmlization {
       Tuple4<String, JsonNode, ArrayNode, ObjectNode> theTupleWithJson = null;
       List<ObjectNode> theOptionalObjects = null;
       ObjectNode theOptionalObject = null;
+      List<ObjectNode> theNonEmptyKeyObjects = null;
+      List<ObjectNode> theShortKeyObjects = null;
 
       if (!isEmptySequence) {
         while (!atEndOfSequence(reader)) {
@@ -477,6 +479,36 @@ public class Xmlization {
               }
               break;
             }
+            case "nonEmptyKeyObjects": {
+              if (theNonEmptyKeyObjects != null) {
+                valueError = duplicatePropertyError(elementName);
+                break;
+              }
+
+              final Reporting.Result<List<ObjectNode>> value =
+                readListOf_jsonObject(reader, isEmptyProperty);
+              if (value.isError()) {
+                valueError = value.getError();
+              } else {
+                theNonEmptyKeyObjects = value.getResult();
+              }
+              break;
+            }
+            case "shortKeyObjects": {
+              if (theShortKeyObjects != null) {
+                valueError = duplicatePropertyError(elementName);
+                break;
+              }
+
+              final Reporting.Result<List<ObjectNode>> value =
+                readListOf_jsonObject(reader, isEmptyProperty);
+              if (value.isError()) {
+                valueError = value.getError();
+              } else {
+                theShortKeyObjects = value.getResult();
+              }
+              break;
+            }
             default:
               return unexpectedProperty("Something", elementName);
           }
@@ -513,7 +545,9 @@ public class Xmlization {
         theValues,
         theTupleWithJson,
         theOptionalObjects,
-        theOptionalObject));
+        theOptionalObject,
+        theNonEmptyKeyObjects,
+        theShortKeyObjects));
     }
 
     /**
@@ -835,6 +869,20 @@ public class Xmlization {
         that.getOptionalObject(),
         writer,
         _VisitorWithWriter::writeJsonObjectContent);
+
+      writeOptionalProperty(
+        "nonEmptyKeyObjects",
+        "getNonEmptyKeyObjects()",
+        that.getNonEmptyKeyObjects(),
+        writer,
+        _VisitorWithWriter::writeListOf_jsonObject);
+
+      writeOptionalProperty(
+        "shortKeyObjects",
+        "getShortKeyObjects()",
+        that.getShortKeyObjects(),
+        writer,
+        _VisitorWithWriter::writeListOf_jsonObject);
     }
 
     @Override

@@ -23,6 +23,10 @@ public class SomethingBuilder {
 
   private ObjectNode optionalObject;
 
+  private List<ObjectNode> nonEmptyKeyObjects;
+
+  private List<ObjectNode> shortKeyObjects;
+
   public SomethingBuilder(
     List<JsonNode> values,
     Tuple4<String, JsonNode, ArrayNode, ObjectNode> tupleWithJson) {
@@ -44,11 +48,23 @@ public class SomethingBuilder {
     return this;
   }
 
+  public SomethingBuilder setNonEmptyKeyObjects(List<ObjectNode> nonEmptyKeyObjects) {
+    this.nonEmptyKeyObjects = nonEmptyKeyObjects;
+    return this;
+  }
+
+  public SomethingBuilder setShortKeyObjects(List<ObjectNode> shortKeyObjects) {
+    this.shortKeyObjects = shortKeyObjects;
+    return this;
+  }
+
   public Something build() {
     return new Something(
       this.values,
       this.tupleWithJson,
       this.optionalObjects,
-      this.optionalObject);
+      this.optionalObject,
+      this.nonEmptyKeyObjects,
+      this.shortKeyObjects);
   }
 }

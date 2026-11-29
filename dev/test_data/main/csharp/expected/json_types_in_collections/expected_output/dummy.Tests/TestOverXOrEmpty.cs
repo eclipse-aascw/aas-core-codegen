@@ -31,6 +31,48 @@ namespace dummy.Tests
                     count);
             }
         }  // public void Test_Something_OverOptionalObjectsOrEmpty
+
+        [Test]
+        public void Test_Something_OverNonEmptyKeyObjectsOrEmpty()
+        {
+            foreach (Our.Something instance in new[]
+            {
+                Our.Tests.CommonJsonization.LoadMinimalSomething(),
+                Our.Tests.CommonJsonization.LoadMaximalSomething()
+            })
+            {
+                int count = 0;
+                foreach (var _ in instance.OverNonEmptyKeyObjectsOrEmpty())
+                {
+                    count++;
+                }
+
+                Assert.AreEqual(
+                    instance.NonEmptyKeyObjects?.Count ?? 0,
+                    count);
+            }
+        }  // public void Test_Something_OverNonEmptyKeyObjectsOrEmpty
+
+        [Test]
+        public void Test_Something_OverShortKeyObjectsOrEmpty()
+        {
+            foreach (Our.Something instance in new[]
+            {
+                Our.Tests.CommonJsonization.LoadMinimalSomething(),
+                Our.Tests.CommonJsonization.LoadMaximalSomething()
+            })
+            {
+                int count = 0;
+                foreach (var _ in instance.OverShortKeyObjectsOrEmpty())
+                {
+                    count++;
+                }
+
+                Assert.AreEqual(
+                    instance.ShortKeyObjects?.Count ?? 0,
+                    count);
+            }
+        }  // public void Test_Something_OverShortKeyObjectsOrEmpty
     }  // class TestOverXOrEmpty
 }  // namespace dummy.Tests
 

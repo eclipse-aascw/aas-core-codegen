@@ -1046,7 +1046,9 @@ enum class OfSomething : std::uint32_t {
   kValues,
   kTupleWithJson,
   kOptionalObjects,
-  kOptionalObject
+  kOptionalObject,
+  kNonEmptyKeyObjects,
+  kShortKeyObjects
 };  // enum class OfSomething
 
 const std::unordered_map<
@@ -1068,6 +1070,14 @@ const std::unordered_map<
   {
     "optionalObject",
     OfSomething::kOptionalObject
+  },
+  {
+    "nonEmptyKeyObjects",
+    OfSomething::kNonEmptyKeyObjects
+  },
+  {
+    "shortKeyObjects",
+    OfSomething::kShortKeyObjects
   }
 };
 
@@ -1309,6 +1319,14 @@ std::pair<
 
   common::optional<nlohmann::json> the_optional_object;
 
+  common::optional<
+    std::vector<nlohmann::json>
+  > the_non_empty_key_objects;
+
+  common::optional<
+    std::vector<nlohmann::json>
+  > the_short_key_objects;
+
   common::optional<DeserializationError> error(
     ParseProperties(
       json,
@@ -1360,6 +1378,26 @@ std::pair<
               the_optional_object,
               DeserializeJsonObject(value)
             );
+          case properties::OfSomething::kNonEmptyKeyObjects:
+            return ParseInto(
+              the_non_empty_key_objects,
+              DeserializeList<
+                nlohmann::json
+              >(
+                value,
+                DeserializeJsonObject
+              )
+            );
+          case properties::OfSomething::kShortKeyObjects:
+            return ParseInto(
+              the_short_key_objects,
+              DeserializeList<
+                nlohmann::json
+              >(
+                value,
+                DeserializeJsonObject
+              )
+            );
           default:
             throw UnexpectedPropertyLiteralError(
               "properties::OfSomething",
@@ -1405,7 +1443,9 @@ std::pair<
         std::move(*the_values),
         std::move(*the_tuple_with_json),
         std::move(the_optional_objects),
-        std::move(the_optional_object)
+        std::move(the_optional_object),
+        std::move(the_non_empty_key_objects),
+        std::move(the_short_key_objects)
       )
     ),
     common::nullopt
@@ -2309,6 +2349,50 @@ std::pair<
       iteration::Property::kOptionalObject,
       TrySerializeJsonObject(
         *maybe_optional_object
+      )
+    );
+    if (error.has_value()) {
+      return NoJsonAndSerializationError(
+        std::move(*error)
+      );
+    }
+  }
+
+  const common::optional<
+    std::vector<nlohmann::json>
+  >& maybe_non_empty_key_objects(
+    that.non_empty_key_objects()
+  );
+  if (maybe_non_empty_key_objects.has_value()) {
+    error = SerializeInto(
+      result,
+      "nonEmptyKeyObjects",
+      iteration::Property::kNonEmptyKeyObjects,
+      SerializeListWithFallible(
+        *maybe_non_empty_key_objects,
+        TrySerializeJsonObject
+      )
+    );
+    if (error.has_value()) {
+      return NoJsonAndSerializationError(
+        std::move(*error)
+      );
+    }
+  }
+
+  const common::optional<
+    std::vector<nlohmann::json>
+  >& maybe_short_key_objects(
+    that.short_key_objects()
+  );
+  if (maybe_short_key_objects.has_value()) {
+    error = SerializeInto(
+      result,
+      "shortKeyObjects",
+      iteration::Property::kShortKeyObjects,
+      SerializeListWithFallible(
+        *maybe_short_key_objects,
+        TrySerializeJsonObject
       )
     );
     if (error.has_value()) {

@@ -1721,10 +1721,12 @@ enum class OfSomething : std::uint32_t {
   kValues = 0,
   kTupleWithJson = 1,
   kOptionalObjects = 2,
-  kOptionalObject = 3
+  kOptionalObject = 3,
+  kNonEmptyKeyObjects = 4,
+  kShortKeyObjects = 5
 };  // enum class OfSomething
 
-const std::size_t kPropertyCountOfSomething = 4;
+const std::size_t kPropertyCountOfSomething = 6;
 
 const std::unordered_map<
   std::string,
@@ -1745,6 +1747,14 @@ const std::unordered_map<
   {
     "optionalObject",
     OfSomething::kOptionalObject
+  },
+  {
+    "nonEmptyKeyObjects",
+    OfSomething::kNonEmptyKeyObjects
+  },
+  {
+    "shortKeyObjects",
+    OfSomething::kShortKeyObjects
   }
 };
 
@@ -1780,6 +1790,14 @@ std::pair<
   > the_optional_objects;
 
   common::optional<nlohmann::json> the_optional_object;
+
+  common::optional<
+    std::vector<nlohmann::json>
+  > the_non_empty_key_objects;
+
+  common::optional<
+    std::vector<nlohmann::json>
+  > the_short_key_objects;
 
   // endregion Initialization
 
@@ -1883,6 +1901,42 @@ std::pair<
               the_optional_object,
               DeserializeJsonObjectFromXmlRpc(reader)
             );
+          case properties::OfSomething::kNonEmptyKeyObjects:
+            return ReadInto(
+              the_non_empty_key_objects,
+              DeserializeList<
+                nlohmann::json
+              >(
+                reader,
+                [](xml_common::ReaderMergingText& a_reader) {
+                  return DeserializeValueFromVElement<
+                    nlohmann::json
+                  >(
+                    a_reader,
+                    DeserializeJsonObjectFromXmlRpc,
+                    "v"
+                  );
+                }
+              )
+            );
+          case properties::OfSomething::kShortKeyObjects:
+            return ReadInto(
+              the_short_key_objects,
+              DeserializeList<
+                nlohmann::json
+              >(
+                reader,
+                [](xml_common::ReaderMergingText& a_reader) {
+                  return DeserializeValueFromVElement<
+                    nlohmann::json
+                  >(
+                    a_reader,
+                    DeserializeJsonObjectFromXmlRpc,
+                    "v"
+                  );
+                }
+              )
+            );
           default:
             throw UnexpectedPropertyLiteralError(
               "properties::OfSomething",
@@ -1932,7 +1986,9 @@ std::pair<
         std::move(*the_values),
         std::move(*the_tuple_with_json),
         std::move(the_optional_objects),
-        std::move(the_optional_object)
+        std::move(the_optional_object),
+        std::move(the_non_empty_key_objects),
+        std::move(the_short_key_objects)
       )
     ),
     common::nullopt
@@ -2614,6 +2670,28 @@ common::optional<xml_common::SerializationError> SerializeSomethingAsSequence(
     that.optional_object(),
     writer,
     iteration::Property::kOptionalObject,
+    WriteJsonObjectToXmlRpc
+  );
+  if (error.has_value()) {
+    return error;
+  }
+
+  error = WriteListOfValuesProperty(
+    "nonEmptyKeyObjects",
+    that.non_empty_key_objects(),
+    writer,
+    iteration::Property::kNonEmptyKeyObjects,
+    WriteJsonObjectToXmlRpc
+  );
+  if (error.has_value()) {
+    return error;
+  }
+
+  error = WriteListOfValuesProperty(
+    "shortKeyObjects",
+    that.short_key_objects(),
+    writer,
+    iteration::Property::kShortKeyObjects,
     WriteJsonObjectToXmlRpc
   );
   if (error.has_value()) {

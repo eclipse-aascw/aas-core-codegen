@@ -1,5 +1,67 @@
 SymbolTable(
   our_types=[
+    ConstrainedPrimitive(
+      name='Non_empty_key',
+      inheritances=[],
+      inheritance_id_set=...,
+      ancestors=[],
+      ancestor_id_set=...,
+      descendants=[],
+      descendant_id_set=...,
+      constrainee='STR',
+      invariants=[
+        Invariant(
+          description='At least one character',
+          body=textwrap.dedent("""\
+            Comparison(
+              left=FunctionCall(
+                name='len',
+                args=[
+                  Name(
+                    identifier='self',
+                    original_node=...)],
+                original_node=...),
+              op='GT',
+              right=Constant(
+                value=0,
+                original_node=...),
+              original_node=...)"""),
+          specified_for='Reference to ConstrainedPrimitive Non_empty_key',
+          parsed=...)],
+      invariant_id_set=...,
+      description=None,
+      parsed=...),
+    ConstrainedPrimitive(
+      name='Short_key',
+      inheritances=[],
+      inheritance_id_set=...,
+      ancestors=[],
+      ancestor_id_set=...,
+      descendants=[],
+      descendant_id_set=...,
+      constrainee='STR',
+      invariants=[
+        Invariant(
+          description='At most three characters',
+          body=textwrap.dedent("""\
+            Comparison(
+              left=FunctionCall(
+                name='len',
+                args=[
+                  Name(
+                    identifier='self',
+                    original_node=...)],
+                original_node=...),
+              op='LE',
+              right=Constant(
+                value=3,
+                original_node=...),
+              original_node=...)"""),
+          specified_for='Reference to ConstrainedPrimitive Short_key',
+          parsed=...)],
+      invariant_id_set=...,
+      description=None,
+      parsed=...),
     ConcreteClass(
       name='Something',
       inheritances=[],
@@ -74,6 +136,38 @@ SymbolTable(
           specified_for='Reference to ConcreteClass Something',
           json_name='optionalObject',
           xml_name='optionalObject',
+          parsed=...),
+        Property(
+          name='non_empty_key_objects',
+          type_annotation=OptionalTypeAnnotation(
+            value=ListTypeAnnotation(
+              items=JsonObjectTypeAnnotation(
+                key=OurTypeAnnotation(
+                  our_type='Reference to our type Non_empty_key',
+                  parsed=...),
+                parsed=...),
+              parsed=...),
+            parsed=...),
+          description=None,
+          specified_for='Reference to ConcreteClass Something',
+          json_name='nonEmptyKeyObjects',
+          xml_name='nonEmptyKeyObjects',
+          parsed=...),
+        Property(
+          name='short_key_objects',
+          type_annotation=OptionalTypeAnnotation(
+            value=ListTypeAnnotation(
+              items=JsonObjectTypeAnnotation(
+                key=OurTypeAnnotation(
+                  our_type='Reference to our type Short_key',
+                  parsed=...),
+                parsed=...),
+              parsed=...),
+            parsed=...),
+          description=None,
+          specified_for='Reference to ConcreteClass Something',
+          json_name='shortKeyObjects',
+          xml_name='shortKeyObjects',
           parsed=...)],
       methods=[
         UnderstoodMethod(
@@ -199,6 +293,38 @@ SymbolTable(
               value=None,
               parsed=...),
             mutable=False,
+            parsed=...),
+          Argument(
+            name='non_empty_key_objects',
+            type_annotation=OptionalTypeAnnotation(
+              value=ListTypeAnnotation(
+                items=JsonObjectTypeAnnotation(
+                  key=OurTypeAnnotation(
+                    our_type='Reference to our type Non_empty_key',
+                    parsed=...),
+                  parsed=...),
+                parsed=...),
+              parsed=...),
+            default=DefaultPrimitive(
+              value=None,
+              parsed=...),
+            mutable=True,
+            parsed=...),
+          Argument(
+            name='short_key_objects',
+            type_annotation=OptionalTypeAnnotation(
+              value=ListTypeAnnotation(
+                items=JsonObjectTypeAnnotation(
+                  key=OurTypeAnnotation(
+                    our_type='Reference to our type Short_key',
+                    parsed=...),
+                  parsed=...),
+                parsed=...),
+              parsed=...),
+            default=DefaultPrimitive(
+              value=None,
+              parsed=...),
+            mutable=True,
             parsed=...)],
         returns=None,
         description=None,
@@ -228,6 +354,16 @@ SymbolTable(
             AssignArgument(
               name='optional_object',
               argument='optional_object',
+              default=None)"""),
+          textwrap.dedent("""\
+            AssignArgument(
+              name='non_empty_key_objects',
+              argument='non_empty_key_objects',
+              default=None)"""),
+          textwrap.dedent("""\
+            AssignArgument(
+              name='short_key_objects',
+              argument='short_key_objects',
               default=None)""")],
         inlined_statements=[
           textwrap.dedent("""\
@@ -249,6 +385,16 @@ SymbolTable(
             AssignArgument(
               name='optional_object',
               argument='optional_object',
+              default=None)"""),
+          textwrap.dedent("""\
+            AssignArgument(
+              name='non_empty_key_objects',
+              argument='non_empty_key_objects',
+              default=None)"""),
+          textwrap.dedent("""\
+            AssignArgument(
+              name='short_key_objects',
+              argument='short_key_objects',
               default=None)""")]),
       invariants=[],
       serialization=Serialization(
@@ -261,9 +407,13 @@ SymbolTable(
       method_id_set=...,
       invariant_id_set=...)],
   our_types_topologically_sorted=[
+    'Reference to our type Non_empty_key',
+    'Reference to our type Short_key',
     'Reference to our type Something'],
   enumerations=[],
-  constrained_primitives=[],
+  constrained_primitives=[
+    'Reference to our type Non_empty_key',
+    'Reference to our type Short_key'],
   classes=[
     'Reference to our type Something'],
   concrete_classes=[

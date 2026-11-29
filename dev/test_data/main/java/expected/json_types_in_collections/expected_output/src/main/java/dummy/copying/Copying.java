@@ -98,7 +98,9 @@ public class Copying
                 that.getValues(),
                 that.getTupleWithJson(),
                 that.getOptionalObjects().orElse(null),
-                that.getOptionalObject().orElse(null));
+                that.getOptionalObject().orElse(null),
+                that.getNonEmptyKeyObjects().orElse(null),
+                that.getShortKeyObjects().orElse(null));
         }
     }
 
@@ -116,6 +118,12 @@ public class Copying
                     : null,
                 that.getOptionalObject().isPresent()
                     ? that.getOptionalObject().get().deepCopy()
+                    : null,
+                that.getNonEmptyKeyObjects().isPresent()
+                    ? deepListOf_jsonObject(that.getNonEmptyKeyObjects().get())
+                    : null,
+                that.getShortKeyObjects().isPresent()
+                    ? deepListOf_jsonObject(that.getShortKeyObjects().get())
                     : null
             );
         }

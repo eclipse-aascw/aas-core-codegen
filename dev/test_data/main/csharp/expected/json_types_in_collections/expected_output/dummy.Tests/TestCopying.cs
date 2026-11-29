@@ -83,7 +83,17 @@ namespace dummy.Tests
                         ? JsonNodesEqualButDistinct(
                             that.OptionalObject,
                             casted.OptionalObject)
-                        : that.OptionalObject == null && casted.OptionalObject == null));
+                        : that.OptionalObject == null && casted.OptionalObject == null)
+                    && ((that.NonEmptyKeyObjects != null && casted.NonEmptyKeyObjects != null)
+                        ? Check_ListOf_jsonObject(
+                            that.NonEmptyKeyObjects,
+                            casted.NonEmptyKeyObjects)
+                        : that.NonEmptyKeyObjects == null && casted.NonEmptyKeyObjects == null)
+                    && ((that.ShortKeyObjects != null && casted.ShortKeyObjects != null)
+                        ? Check_ListOf_jsonObject(
+                            that.ShortKeyObjects,
+                            casted.ShortKeyObjects)
+                        : that.ShortKeyObjects == null && casted.ShortKeyObjects == null));
             }
 
             private bool Check_ListOf_jsonValue(
@@ -161,7 +171,9 @@ namespace dummy.Tests
                 that.Values == other.Values
                 && that.TupleWithJson == other.TupleWithJson
                 && that.OptionalObjects == other.OptionalObjects
-                && that.OptionalObject == other.OptionalObject);
+                && that.OptionalObject == other.OptionalObject
+                && that.NonEmptyKeyObjects == other.NonEmptyKeyObjects
+                && that.ShortKeyObjects == other.ShortKeyObjects);
         }
 
         [Test]

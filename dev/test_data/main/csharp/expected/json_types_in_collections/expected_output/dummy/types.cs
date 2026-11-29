@@ -67,6 +67,10 @@ namespace dummy
 
         public Nodes.JsonObject? OptionalObject { get; set; }
 
+        public List<Nodes.JsonObject>? NonEmptyKeyObjects { get; set; }
+
+        public List<Nodes.JsonObject>? ShortKeyObjects { get; set; }
+
         /// <summary>
         /// Return <see cref="Our.Something.OptionalObject" /> if set, or the one from the tuple.
         /// </summary>
@@ -76,6 +80,16 @@ namespace dummy
         /// Iterate over OptionalObjects, if set, and otherwise return an empty enumerable.
         /// </summary>
         public IEnumerable<Nodes.JsonObject> OverOptionalObjectsOrEmpty();
+
+        /// <summary>
+        /// Iterate over NonEmptyKeyObjects, if set, and otherwise return an empty enumerable.
+        /// </summary>
+        public IEnumerable<Nodes.JsonObject> OverNonEmptyKeyObjectsOrEmpty();
+
+        /// <summary>
+        /// Iterate over ShortKeyObjects, if set, and otherwise return an empty enumerable.
+        /// </summary>
+        public IEnumerable<Nodes.JsonObject> OverShortKeyObjectsOrEmpty();
     }
 
     public class Something : ISomething
@@ -88,12 +102,34 @@ namespace dummy
 
         public Nodes.JsonObject? OptionalObject { get; set; }
 
+        public List<Nodes.JsonObject>? NonEmptyKeyObjects { get; set; }
+
+        public List<Nodes.JsonObject>? ShortKeyObjects { get; set; }
+
         /// <summary>
         /// Iterate over OptionalObjects, if set, and otherwise return an empty enumerable.
         /// </summary>
         public IEnumerable<Nodes.JsonObject> OverOptionalObjectsOrEmpty()
         {
             return OptionalObjects
+                ?? System.Linq.Enumerable.Empty<Nodes.JsonObject>();
+        }
+
+        /// <summary>
+        /// Iterate over NonEmptyKeyObjects, if set, and otherwise return an empty enumerable.
+        /// </summary>
+        public IEnumerable<Nodes.JsonObject> OverNonEmptyKeyObjectsOrEmpty()
+        {
+            return NonEmptyKeyObjects
+                ?? System.Linq.Enumerable.Empty<Nodes.JsonObject>();
+        }
+
+        /// <summary>
+        /// Iterate over ShortKeyObjects, if set, and otherwise return an empty enumerable.
+        /// </summary>
+        public IEnumerable<Nodes.JsonObject> OverShortKeyObjectsOrEmpty()
+        {
+            return ShortKeyObjects
                 ?? System.Linq.Enumerable.Empty<Nodes.JsonObject>();
         }
 
@@ -172,12 +208,16 @@ namespace dummy
             List<Nodes.JsonNode?> values,
             (string, Nodes.JsonNode?, Nodes.JsonArray, Nodes.JsonObject) tupleWithJson,
             List<Nodes.JsonObject>? optionalObjects = null,
-            Nodes.JsonObject? optionalObject = null)
+            Nodes.JsonObject? optionalObject = null,
+            List<Nodes.JsonObject>? nonEmptyKeyObjects = null,
+            List<Nodes.JsonObject>? shortKeyObjects = null)
         {
             Values = values;
             TupleWithJson = tupleWithJson;
             OptionalObjects = optionalObjects;
             OptionalObject = optionalObject;
+            NonEmptyKeyObjects = nonEmptyKeyObjects;
+            ShortKeyObjects = shortKeyObjects;
         }
     }
 }  // namespace dummy

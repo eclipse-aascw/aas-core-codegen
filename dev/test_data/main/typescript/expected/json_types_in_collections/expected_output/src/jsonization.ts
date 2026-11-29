@@ -653,6 +653,8 @@ function parsePropertiesOfSomething(
   let theTupleWithJson: [string, OurTypes.JsonValue, OurTypes.JsonArray, OurTypes.JsonObject] | null = null;
   let theOptionalObjects: Array<OurTypes.JsonObject> | null = null;
   let theOptionalObject: OurTypes.JsonObject | null = null;
+  let theNonEmptyKeyObjects: Array<OurTypes.JsonObject> | null = null;
+  let theShortKeyObjects: Array<OurTypes.JsonObject> | null = null;
 
   for (const key in jsonObject) {
     const jsonableValue = jsonObject[key];
@@ -698,6 +700,26 @@ function parsePropertiesOfSomething(
         );
         propertyError = parsed.error;
         theOptionalObject = parsed.value;
+        break;
+      }
+
+      case "nonEmptyKeyObjects": {
+        const parsed = parseArray(
+          jsonableValue,
+          jsonObjectFromJsonable
+        );
+        propertyError = parsed.error;
+        theNonEmptyKeyObjects = parsed.value;
+        break;
+      }
+
+      case "shortKeyObjects": {
+        const parsed = parseArray(
+          jsonableValue,
+          jsonObjectFromJsonable
+        );
+        propertyError = parsed.error;
+        theShortKeyObjects = parsed.value;
         break;
       }
 
@@ -748,7 +770,9 @@ function parsePropertiesOfSomething(
       theValues,
       theTupleWithJson,
       theOptionalObjects,
-      theOptionalObject
+      theOptionalObject,
+      theNonEmptyKeyObjects,
+      theShortKeyObjects
     ),
     null
   );
@@ -1107,6 +1131,18 @@ function serializeSomething(
       prop = "optionalObject";
       jsonable["optionalObject"] =
         jsonValueToJsonable(that.optionalObject);
+    }
+
+    if (that.nonEmptyKeyObjects !== null) {
+      prop = "nonEmptyKeyObjects";
+      jsonable["nonEmptyKeyObjects"] =
+        serialize_ListOf_jsonObject(that.nonEmptyKeyObjects);
+    }
+
+    if (that.shortKeyObjects !== null) {
+      prop = "shortKeyObjects";
+      jsonable["shortKeyObjects"] =
+        serialize_ListOf_jsonObject(that.shortKeyObjects);
     }
   } catch (error) {
     if (error instanceof SerializationError) {

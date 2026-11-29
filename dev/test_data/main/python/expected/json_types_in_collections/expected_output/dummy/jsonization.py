@@ -622,6 +622,8 @@ def something_from_jsonable(
     ] = None
     the_optional_objects: Optional[List[our_types.JsonObject]] = None
     the_optional_object: Optional[our_types.JsonObject] = None
+    the_non_empty_key_objects: Optional[List[our_types.JsonObject]] = None
+    the_short_key_objects: Optional[List[our_types.JsonObject]] = None
 
     unexpected_key: Optional[str] = None
 
@@ -637,6 +639,12 @@ def something_from_jsonable(
                 the_optional_objects = _list_of__json_object_from_jsonable(jsonable_value)
             elif key == 'optionalObject':
                 the_optional_object = json_object_from_jsonable(jsonable_value)
+            elif key == 'nonEmptyKeyObjects':
+                the_non_empty_key_objects = (
+                    _list_of__json_object_from_jsonable(jsonable_value)
+                )
+            elif key == 'shortKeyObjects':
+                the_short_key_objects = _list_of__json_object_from_jsonable(jsonable_value)
             else:
                 unexpected_key = key
                 break
@@ -665,7 +673,9 @@ def something_from_jsonable(
         the_values,
         the_tuple_with_json,
         the_optional_objects,
-        the_optional_object
+        the_optional_object,
+        the_non_empty_key_objects,
+        the_short_key_objects
     )
 
 
@@ -948,6 +958,22 @@ def _something_to_jsonable(
             )
         except SerializationException as exception:
             exception._prepend_property('optional_object')
+            raise
+    if that.non_empty_key_objects is not None:
+        try:
+            jsonable['nonEmptyKeyObjects'] = _list_of__json_object_to_jsonable(
+                that.non_empty_key_objects
+            )
+        except SerializationException as exception:
+            exception._prepend_property('non_empty_key_objects')
+            raise
+    if that.short_key_objects is not None:
+        try:
+            jsonable['shortKeyObjects'] = _list_of__json_object_to_jsonable(
+                that.short_key_objects
+            )
+        except SerializationException as exception:
+            exception._prepend_property('short_key_objects')
             raise
     return jsonable
 

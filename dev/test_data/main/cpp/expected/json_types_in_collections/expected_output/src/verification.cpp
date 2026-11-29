@@ -47,9 +47,11 @@ namespace {
  * A shape tells which checks apply to a value, see \ref ChecksOf.
  */
 enum class Shape : std::uint32_t {
-  kJSONValue = 0,
-  kJSONArray = 1,
-  kJSONObject = 2
+  kNonEmptyKey = 0,
+  kShortKey = 1,
+  kJSONValue = 2,
+  kJSONArray = 3,
+  kJSONObject = 4
 };  // enum class Shape
 
 /**
@@ -71,6 +73,20 @@ struct Check {
 
 // region Checks
 
+bool NonEmptyKey_0(
+  const void* value
+) {
+  const std::wstring& that = *static_cast<const std::wstring*>(value);
+  return common::LenStr(that) > 0;
+}
+
+bool ShortKey_0(
+  const void* value
+) {
+  const std::wstring& that = *static_cast<const std::wstring*>(value);
+  return common::LenStr(that) <= 3;
+}
+
 /**
  * Give out the checks of the values of the \p shape.
  */
@@ -78,6 +94,24 @@ const std::vector<Check>& ChecksOf(Shape shape) {
   static const std::vector<Check> kNoChecks;
 
   switch (shape) {
+    case Shape::kNonEmptyKey: {
+      static const std::vector<Check> checks = {
+        {
+          &NonEmptyKey_0,
+          L"At least one character"
+        }
+      };
+      return checks;
+    }
+    case Shape::kShortKey: {
+      static const std::vector<Check> checks = {
+        {
+          &ShortKey_0,
+          L"At most three characters"
+        }
+      };
+      return checks;
+    }
     case Shape::kJSONValue:
     case Shape::kJSONArray:
     case Shape::kJSONObject:
@@ -627,6 +661,93 @@ std::unique_ptr<IIterator> Each(
   return common::make_unique<EachIterator<T> >(&items, over_item, recursive);
 }
 
+/**
+ * \brief Iterate over the keys of a JSON-able object as values of the given shape.
+ *
+ * We iterate over nothing if the value is not an object, as the verification of
+ * the value itself is not the concern of this iterator.
+ */
+class EachKeyIterator : public IIterator {
+ public:
+  EachKeyIterator(
+    const nlohmann::json* object,
+    Shape shape
+  ) :
+    object_(object),
+    shape_(shape),
+    done_(true) {
+    // Intentionally empty.
+  }
+
+  void Start() override {
+    if (!object_->is_object()) {
+      done_ = true;
+      return;
+    }
+
+    it_ = object_->cbegin();
+    ConvertKey();
+  }
+
+  void Next() override {
+    ++it_;
+    ConvertKey();
+  }
+
+  bool Done() const override {
+    return done_;
+  }
+
+  const void* Value() const override {
+    return &key_;
+  }
+
+  Shape ShapeOf() const override {
+    return shape_;
+  }
+
+  void AppendToPath(iteration::Path& path) const override {
+    path.segments.emplace_back(
+      common::make_unique<iteration::KeySegment>(key_)
+    );
+  }
+
+  std::unique_ptr<IIterator> Clone() const override {
+    return common::make_unique<EachKeyIterator>(*this);
+  }
+
+ private:
+  const nlohmann::json* object_;
+  Shape shape_;
+  bool done_;
+  nlohmann::json::const_iterator it_;
+
+  /**
+   * \brief Current key, converted from UTF-8.
+   *
+   * The keys of a JSON-able object are UTF-8 strings, while the constrained
+   * primitives expect wide strings, so we convert one key at a time.
+   */
+  std::wstring key_;
+
+  /**
+   * Convert the key at the iterator, or become done at the end of the object.
+   */
+  void ConvertKey() {
+    done_ = it_ == object_->cend();
+    if (!done_) {
+      key_ = common::Utf8ToWstring(it_.key());
+    }
+  }
+};  // class EachKeyIterator
+
+std::unique_ptr<IIterator> EachKey(
+  const nlohmann::json& object,
+  Shape shape
+) {
+  return common::make_unique<EachKeyIterator>(&object, shape);
+}
+
 using listOf_jsonValue = std::vector<nlohmann::json>;
 
 using tupleOf4_str_jsonValue_jsonArray_jsonObjectOf_str = std::tuple<
@@ -637,6 +758,10 @@ using tupleOf4_str_jsonValue_jsonArray_jsonObjectOf_str = std::tuple<
 >;
 
 using listOf_jsonObjectOf_str = std::vector<nlohmann::json>;
+
+using listOf_jsonObjectOf_NonEmptyKey = std::vector<nlohmann::json>;
+
+using listOf_jsonObjectOf_ShortKey = std::vector<nlohmann::json>;
 
 std::unique_ptr<IIterator> Over_jsonValue(
   const nlohmann::json& value,
@@ -677,6 +802,40 @@ std::unique_ptr<IIterator> Over_listOf_jsonObjectOf_str(
   return Each(value, &Over_jsonObjectOf_str, recursive);
 }
 
+std::unique_ptr<IIterator> Over_jsonObjectOf_NonEmptyKey(
+  const nlohmann::json& value,
+  bool
+) {
+  return Chain(
+    One(&value, Shape::kJSONObject),
+    EachKey(value, Shape::kNonEmptyKey)
+  );
+}
+
+std::unique_ptr<IIterator> Over_listOf_jsonObjectOf_NonEmptyKey(
+  const listOf_jsonObjectOf_NonEmptyKey& value,
+  bool recursive
+) {
+  return Each(value, &Over_jsonObjectOf_NonEmptyKey, recursive);
+}
+
+std::unique_ptr<IIterator> Over_jsonObjectOf_ShortKey(
+  const nlohmann::json& value,
+  bool
+) {
+  return Chain(
+    One(&value, Shape::kJSONObject),
+    EachKey(value, Shape::kShortKey)
+  );
+}
+
+std::unique_ptr<IIterator> Over_listOf_jsonObjectOf_ShortKey(
+  const listOf_jsonObjectOf_ShortKey& value,
+  bool recursive
+) {
+  return Each(value, &Over_jsonObjectOf_ShortKey, recursive);
+}
+
 std::unique_ptr<IIterator> Over_Something(
   const types::ISomething& that,
   bool recursive
@@ -706,6 +865,24 @@ std::unique_ptr<IIterator> Over_Something(
       iteration::Property::kOptionalObject,
       that.optional_object().has_value()
         ? One(&(*that.optional_object()), Shape::kJSONObject)
+        : Empty()
+    ),
+    InProperty(
+      iteration::Property::kNonEmptyKeyObjects,
+      that.non_empty_key_objects().has_value()
+        ? Over_listOf_jsonObjectOf_NonEmptyKey(
+            (*that.non_empty_key_objects()),
+            recursive
+          )
+        : Empty()
+    ),
+    InProperty(
+      iteration::Property::kShortKeyObjects,
+      that.short_key_objects().has_value()
+        ? Over_listOf_jsonObjectOf_ShortKey(
+            (*that.short_key_objects()),
+            recursive
+          )
         : Empty()
     )
   );
@@ -938,9 +1115,55 @@ const Iterator& PastLastError() {
   return iterator;
 }
 
+/**
+ * Verify the values given by the iterator, which we restart on every \ref begin.
+ */
+class ValuesVerification : public IVerification {
+ public:
+  explicit ValuesVerification(
+    std::unique_ptr<IIterator> values
+  ) :
+    values_(std::move(values)) {
+    // Intentionally empty.
+  }
+
+  Iterator begin() const override {
+    return IterateErrors(values_->Clone());
+  }
+
+  const Iterator& end() const override {
+    return PastLastError();
+  }
+
+  ~ValuesVerification() override = default;
+
+ private:
+  std::unique_ptr<IIterator> values_;
+};  // class ValuesVerification
+
 // endregion Iteration over the errors
 
 }  // namespace
+
+// region Verification of constrained primitives
+
+std::unique_ptr<IVerification> VerifyNonEmptyKey(
+  const std::wstring& that
+) {
+  return common::make_unique<ValuesVerification>(
+    One(&that, Shape::kNonEmptyKey)
+  );
+}
+
+std::unique_ptr<IVerification> VerifyShortKey(
+  const std::wstring& that
+) {
+  return common::make_unique<ValuesVerification>(
+    One(&that, Shape::kShortKey)
+  );
+}
+
+// endregion Verification of constrained primitives
 
 // region NonRecursiveVerification
 

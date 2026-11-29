@@ -27,10 +27,12 @@ namespace iteration {
  * Define the properties over all the classes to compactly represent the paths.
  */
 enum class Property : std::uint32_t {
-  kOptionalObject = 0,
-  kOptionalObjects = 1,
-  kTupleWithJson = 2,
-  kValues = 3
+  kNonEmptyKeyObjects = 0,
+  kOptionalObject = 1,
+  kOptionalObjects = 2,
+  kShortKeyObjects = 3,
+  kTupleWithJson = 4,
+  kValues = 5
 };
 
 std::wstring PropertyToWstring(

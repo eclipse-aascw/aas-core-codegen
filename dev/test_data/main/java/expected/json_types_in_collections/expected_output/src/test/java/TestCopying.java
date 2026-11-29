@@ -36,7 +36,9 @@ public class TestCopying {
         that.getValues().equals(casted.getValues())
         && that.getTupleWithJson().equals(casted.getTupleWithJson())
         && that.getOptionalObjects().equals(casted.getOptionalObjects())
-        && that.getOptionalObject().equals(casted.getOptionalObject()));
+        && that.getOptionalObject().equals(casted.getOptionalObject())
+        && that.getNonEmptyKeyObjects().equals(casted.getNonEmptyKeyObjects())
+        && that.getShortKeyObjects().equals(casted.getShortKeyObjects()));
     }
   } // class _DeepEqualiser
 
@@ -49,7 +51,9 @@ public class TestCopying {
       that.getValues().equals(other.getValues())
       && that.getTupleWithJson().equals(other.getTupleWithJson())
       && that.getOptionalObjects().equals(other.getOptionalObjects())
-      && that.getOptionalObject().equals(other.getOptionalObject()));
+      && that.getOptionalObject().equals(other.getOptionalObject())
+      && that.getNonEmptyKeyObjects().equals(other.getNonEmptyKeyObjects())
+      && that.getShortKeyObjects().equals(other.getShortKeyObjects()));
   }
 
   private static Boolean SomethingDeepEquals(Something that, Something other) {

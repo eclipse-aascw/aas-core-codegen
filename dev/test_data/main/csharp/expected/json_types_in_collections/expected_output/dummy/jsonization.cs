@@ -580,6 +580,8 @@ namespace dummy
                 (string, Nodes.JsonNode?, Nodes.JsonArray, Nodes.JsonObject)? theTupleWithJson = null;
                 List<Nodes.JsonObject>? theOptionalObjects = null;
                 Nodes.JsonObject? theOptionalObject = null;
+                List<Nodes.JsonObject>? theNonEmptyKeyObjects = null;
+                List<Nodes.JsonObject>? theShortKeyObjects = null;
 
                 foreach (var keyValue in obj)
                 {
@@ -599,6 +601,14 @@ namespace dummy
                             break;
                         case "optionalObject":
                             theOptionalObject = JsonObjectFrom(
+                                keyValue.Value, out error);
+                            break;
+                        case "nonEmptyKeyObjects":
+                            theNonEmptyKeyObjects = Parse_ListOf_jsonObject(
+                                keyValue.Value, out error);
+                            break;
+                        case "shortKeyObjects":
+                            theShortKeyObjects = Parse_ListOf_jsonObject(
                                 keyValue.Value, out error);
                             break;
                         default:
@@ -638,7 +648,9 @@ namespace dummy
                          ?? throw new System.InvalidOperationException(
                             "Unexpected null, had to be handled before"),
                     theOptionalObjects,
-                    theOptionalObject);
+                    theOptionalObject,
+                    theNonEmptyKeyObjects,
+                    theShortKeyObjects);
             }  // internal static SomethingFrom
         }  // public static class DeserializeImplementation
 
@@ -1233,6 +1245,26 @@ namespace dummy
                         "OptionalObject",
                         that.OptionalObject,
                         Serialize_JsonObject);
+                }
+
+                if (that.NonEmptyKeyObjects != null)
+                {
+                    SetProperty(
+                        result,
+                        "nonEmptyKeyObjects",
+                        "NonEmptyKeyObjects",
+                        that.NonEmptyKeyObjects,
+                        Serialize_ListOf_jsonObject);
+                }
+
+                if (that.ShortKeyObjects != null)
+                {
+                    SetProperty(
+                        result,
+                        "shortKeyObjects",
+                        "ShortKeyObjects",
+                        that.ShortKeyObjects,
+                        Serialize_ListOf_jsonObject);
                 }
 
                 return result;
