@@ -1157,6 +1157,12 @@ def _read_something_as_sequence(
         'optionalObjects'
     )
     the_optional_object: Optional[our_types.JsonObject] = values.get('optionalObject')
+    the_non_empty_key_objects: Optional[List[our_types.JsonObject]] = values.get(
+        'nonEmptyKeyObjects'
+    )
+    the_short_key_objects: Optional[List[our_types.JsonObject]] = values.get(
+        'shortKeyObjects'
+    )
 
     if the_values is None:
         raise DeserializationException(
@@ -1172,7 +1178,9 @@ def _read_something_as_sequence(
         the_values,
         the_tuple_with_json,
         the_optional_objects,
-        the_optional_object
+        the_optional_object,
+        the_non_empty_key_objects,
+        the_short_key_objects
     )
 
 
@@ -1249,6 +1257,8 @@ _READERS_FOR_SOMETHING: Mapping[
     'tupleWithJson': _read_tuple4_of__str__json_value__json_array__json_object,
     'optionalObjects': _read_list_of__json_object,
     'optionalObject': _read_json_object_body,
+    'nonEmptyKeyObjects': _read_list_of__json_object,
+    'shortKeyObjects': _read_list_of__json_object,
 }
 
 
@@ -1599,6 +1609,22 @@ def _write_something_as_element(
         if that.optional_object is not None:
             _write_json_object_as_element(
                 'optionalObject', 'optional_object', that.optional_object, serializer
+            )
+        if that.non_empty_key_objects is not None:
+            _write_list_of_items(
+                'nonEmptyKeyObjects',
+                'non_empty_key_objects',
+                that.non_empty_key_objects,
+                _write_json_object_as_element,
+                serializer
+            )
+        if that.short_key_objects is not None:
+            _write_list_of_items(
+                'shortKeyObjects',
+                'short_key_objects',
+                that.short_key_objects,
+                _write_json_object_as_element,
+                serializer
             )
         serializer.writer.write_end_element(name)
     except Exception as exception:

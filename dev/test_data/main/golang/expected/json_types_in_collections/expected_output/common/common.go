@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"math"
 	"strings"
+	"unicode/utf8"
 )
 
 func Concat(
@@ -221,6 +222,15 @@ type Tuple8[T1 any, T2 any, T3 any, T4 any, T5 any, T6 any, T7 any, T8 any] stru
 // Count the items of the tuple.
 func (tuple Tuple8[T1, T2, T3, T4, T5, T6, T7, T8]) Len() int {
 	return 8
+}
+
+// Count the characters (code points) of `text`.
+//
+// We follow the Python implementation of `len`, since Python is the language of
+// the meta-model specifications. Hence, we count the characters instead of
+// the UTF-8 bytes as the native `len` does.
+func LenStr(text string) int {
+	return utf8.RuneCountInString(text)
 }
 
 // Check that `value` lies in the safe integer range [-2^53 + 1, 2^53 - 1].

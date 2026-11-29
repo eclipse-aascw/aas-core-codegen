@@ -727,7 +727,8 @@ def _verification_moniker(type_anno: intermediate.TypeAnnotationUnion) -> str:
     We follow the grammar of the monikers of the composed de/serializers, see
     :py:attr:`aas_core_codegen.python.common.MONIKER_BY_PRIMITIVE_TYPE`, except
     that we name all the instances of our classes and named unions ``class``,
-    and that we nest the containers in Polish notation (*e.g.*,
+    a JSON object by its constrained key, if any (*e.g.*,
+    ``json_object_by__non_empty_string``), and that we nest the containers in Polish notation (*e.g.*,
     ``list_of__list_of__class``). The arity of a container is fixed by its kind,
     or spelled out for a tuple, so a nested moniker is still uniquely decodable.
 
@@ -758,6 +759,20 @@ def _verification_moniker(type_anno: intermediate.TypeAnnotationUnion) -> str:
         type_anno.our_type, intermediate.ConstrainedPrimitive
     ):
         return naming.lower_snake_case(type_anno.our_type.name)
+
+    # NOTE (mristin):
+    # The keys of a JSON object are verified against their constrained primitive,
+    # if any, so the JSON objects with different keys can not share one
+    # verification function.
+    if isinstance(type_anno, intermediate.JsonObjectTypeAnnotation):
+        key_constrained_primitive = intermediate.try_constrained_primitive(
+            type_anno.key
+        )
+        if key_constrained_primitive is not None:
+            return (
+                f"json_object_by__"
+                f"{naming.lower_snake_case(key_constrained_primitive.name)}"
+            )
 
     return python_common.atomic_moniker(type_anno)
 

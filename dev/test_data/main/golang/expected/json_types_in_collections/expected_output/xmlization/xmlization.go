@@ -626,11 +626,15 @@ func readSomethingAsSequence(
 	var theTupleWithJson ourcommon.Tuple4[string, ourtypes.JsonValue, ourtypes.JsonArray, ourtypes.JsonObject]
 	var theOptionalObjects []ourtypes.JsonObject
 	var theOptionalObject ourtypes.JsonObject
+	var theNonEmptyKeyObjects []ourtypes.JsonObject
+	var theShortKeyObjects []ourtypes.JsonObject
 
 	foundValues := false
 	foundTupleWithJson := false
 	foundOptionalObjects := false
 	foundOptionalObject := false
+	foundNonEmptyKeyObjects := false
+	foundShortKeyObjects := false
 
 	for {
 		var local string
@@ -685,6 +689,24 @@ func readSomethingAsSequence(
 				decoder, current,
 			)
 			foundOptionalObject = true
+		case "nonEmptyKeyObjects":
+			if foundNonEmptyKeyObjects {
+				valueErr = duplicatePropertyError(local)
+				break
+			}
+			theNonEmptyKeyObjects, current, valueErr = readListOf(
+				decoder, current, readAtV_jsonObject,
+			)
+			foundNonEmptyKeyObjects = true
+		case "shortKeyObjects":
+			if foundShortKeyObjects {
+				valueErr = duplicatePropertyError(local)
+				break
+			}
+			theShortKeyObjects, current, valueErr = readListOf(
+				decoder, current, readAtV_jsonObject,
+			)
+			foundShortKeyObjects = true
 		default:
 			valueErr = xmlcommon.NewDeserializationError(
 				"Unexpected property",
@@ -715,6 +737,8 @@ func readSomethingAsSequence(
 	)
 	instance.SetOptionalObjects(theOptionalObjects)
 	instance.SetOptionalObject(theOptionalObject)
+	instance.SetNonEmptyKeyObjects(theNonEmptyKeyObjects)
+	instance.SetShortKeyObjects(theShortKeyObjects)
 	return
 }
 
@@ -1241,6 +1265,29 @@ func writeSomethingAsSequence(
 		"OptionalObject()",
 		writeOptionalJsonObject(
 			encoder, "optionalObject", that.OptionalObject(), xmlrpc.WriteObjectContent,
+		),
+	)
+	if err != nil {
+		return
+	}
+
+	err = finishProperty(
+		"NonEmptyKeyObjects()",
+		writeOptionalSlice(
+			encoder,
+			"nonEmptyKeyObjects",
+			that.NonEmptyKeyObjects(),
+			writeListOf_jsonObject,
+		),
+	)
+	if err != nil {
+		return
+	}
+
+	err = finishProperty(
+		"ShortKeyObjects()",
+		writeOptionalSlice(
+			encoder, "shortKeyObjects", that.ShortKeyObjects(), writeListOf_jsonObject,
 		),
 	)
 	if err != nil {

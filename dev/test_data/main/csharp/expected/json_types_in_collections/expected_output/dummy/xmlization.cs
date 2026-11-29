@@ -623,6 +623,8 @@ namespace dummy
                 (string, Nodes.JsonNode?, Nodes.JsonArray, Nodes.JsonObject)? theTupleWithJson = null;
                 List<Nodes.JsonObject>? theOptionalObjects = null;
                 Nodes.JsonObject? theOptionalObject = null;
+                List<Nodes.JsonObject>? theNonEmptyKeyObjects = null;
+                List<Nodes.JsonObject>? theShortKeyObjects = null;
 
                 if (!isEmptySequence)
                 {
@@ -677,6 +679,24 @@ namespace dummy
                                     break;
                                 }
                                 theOptionalObject = Read_jsonObject(
+                                    reader, isEmptyProperty, out error);
+                                break;
+                            case "nonEmptyKeyObjects":
+                                if (theNonEmptyKeyObjects != null)
+                                {
+                                    error = DuplicatePropertyError(elementName);
+                                    break;
+                                }
+                                theNonEmptyKeyObjects = Read_ListOf_jsonObject(
+                                    reader, isEmptyProperty, out error);
+                                break;
+                            case "shortKeyObjects":
+                                if (theShortKeyObjects != null)
+                                {
+                                    error = DuplicatePropertyError(elementName);
+                                    break;
+                                }
+                                theShortKeyObjects = Read_ListOf_jsonObject(
                                     reader, isEmptyProperty, out error);
                                 break;
                             default:
@@ -741,7 +761,9 @@ namespace dummy
                          ?? throw new System.InvalidOperationException(
                             "Unexpected null, had to be handled before"),
                     theOptionalObjects,
-                    theOptionalObject);
+                    theOptionalObject,
+                    theNonEmptyKeyObjects,
+                    theShortKeyObjects);
             }  // internal static Our.Something? SomethingFromSequence
         }  // internal static class DeserializeImplementation
 
@@ -1129,6 +1151,26 @@ namespace dummy
                         that.OptionalObject,
                         writer,
                         Write_jsonObject);
+                }
+
+                if (that.NonEmptyKeyObjects != null)
+                {
+                    WriteProperty(
+                        "nonEmptyKeyObjects",
+                        "NonEmptyKeyObjects",
+                        that.NonEmptyKeyObjects,
+                        writer,
+                        Write_ListOf_jsonObject);
+                }
+
+                if (that.ShortKeyObjects != null)
+                {
+                    WriteProperty(
+                        "shortKeyObjects",
+                        "ShortKeyObjects",
+                        that.ShortKeyObjects,
+                        writer,
+                        Write_ListOf_jsonObject);
                 }
             }  // private static void SomethingToSequence
 

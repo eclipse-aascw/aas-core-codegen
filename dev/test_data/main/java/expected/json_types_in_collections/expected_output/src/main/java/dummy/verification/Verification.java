@@ -256,6 +256,8 @@ public class Verification {
 
       final Optional<List<ObjectNode>> thatOptionalObjects = that.getOptionalObjects();
       final Optional<ObjectNode> thatOptionalObject = that.getOptionalObject();
+      final Optional<List<ObjectNode>> thatNonEmptyKeyObjects = that.getNonEmptyKeyObjects();
+      final Optional<List<ObjectNode>> thatShortKeyObjects = that.getShortKeyObjects();
 
       errorStream = Stream.<Reporting.Error>concat(errorStream,
         Stream.of(that.getValues())
@@ -293,6 +295,28 @@ public class Verification {
               .map(error -> {
                 error.prependSegment(
                   new Reporting.NameSegment("optionalObject"));
+                return error;
+              }));
+      }
+
+      if (thatNonEmptyKeyObjects.isPresent()) {
+        errorStream = Stream.<Reporting.Error>concat(errorStream,
+          Stream.of(thatNonEmptyKeyObjects.get())
+            .flatMap(Verification::verifyListOf_jsonObjectByNonEmptyKey)
+              .map(error -> {
+                error.prependSegment(
+                  new Reporting.NameSegment("nonEmptyKeyObjects"));
+                return error;
+              }));
+      }
+
+      if (thatShortKeyObjects.isPresent()) {
+        errorStream = Stream.<Reporting.Error>concat(errorStream,
+          Stream.of(thatShortKeyObjects.get())
+            .flatMap(Verification::verifyListOf_jsonObjectByShortKey)
+              .map(error -> {
+                error.prependSegment(
+                  new Reporting.NameSegment("shortKeyObjects"));
                 return error;
               }));
       }
@@ -345,6 +369,40 @@ public class Verification {
    */
   public static Iterable<Reporting.Error> verify(IClass that) {
     return new _ValidationErrorIterable(that);
+  }
+
+  /**
+   * Verify the constraints of {@code that}.
+   */
+  public static Stream<Reporting.Error> verifyNonEmptyKey (
+    String that) {
+    Stream<Reporting.Error> errorStream = Stream.empty();
+
+    if (!(StringHelpers.len(that) > 0)) {
+      errorStream = Stream.<Reporting.Error>concat(errorStream,
+        Stream.of(new Reporting.Error(
+          "Invariant violated:\n" +
+          "At least one character")));
+    }
+
+    return errorStream;
+  }
+
+  /**
+   * Verify the constraints of {@code that}.
+   */
+  public static Stream<Reporting.Error> verifyShortKey (
+    String that) {
+    Stream<Reporting.Error> errorStream = Stream.empty();
+
+    if (!(StringHelpers.len(that) <= 3)) {
+      errorStream = Stream.<Reporting.Error>concat(errorStream,
+        Stream.of(new Reporting.Error(
+          "Invariant violated:\n" +
+          "At most three characters")));
+    }
+
+    return errorStream;
   }
 
   /**
@@ -409,6 +467,72 @@ public class Verification {
                 new Reporting.IndexSegment(itemTuple.getFirst()));
               return error;
             }));
+  }
+
+  /**
+   * Verify the items of {@code that} recursively.
+   */
+  private static Stream<Reporting.Error> verifyListOf_jsonObjectByNonEmptyKey(
+    List<ObjectNode> that) {
+    return Verification.zip(
+      IntStream.iterate(0, i -> i + 1).boxed(),
+      that.stream())
+        .flatMap(itemTuple ->
+          Verification.verifyJsonObjectBy_NonEmptyKey(itemTuple.getSecond())
+            .map(error -> {
+              error.prependSegment(
+                new Reporting.IndexSegment(itemTuple.getFirst()));
+              return error;
+            }));
+  }
+
+  /**
+   * Verify that {@code that} is a JSON-able object with valid keys.
+   */
+  private static Stream<Reporting.Error> verifyJsonObjectBy_NonEmptyKey(
+    ObjectNode that) {
+    return Stream.<Reporting.Error>concat(
+      Verification.verifyJsonObject(that),
+      Verification.streamOfFieldNames(that)
+        .flatMap(key ->
+          Verification.verifyNonEmptyKey(key)
+            .map(error -> {
+              error.prependSegment(new Reporting.KeySegment(key));
+              return error;
+            })));
+  }
+
+  /**
+   * Verify the items of {@code that} recursively.
+   */
+  private static Stream<Reporting.Error> verifyListOf_jsonObjectByShortKey(
+    List<ObjectNode> that) {
+    return Verification.zip(
+      IntStream.iterate(0, i -> i + 1).boxed(),
+      that.stream())
+        .flatMap(itemTuple ->
+          Verification.verifyJsonObjectBy_ShortKey(itemTuple.getSecond())
+            .map(error -> {
+              error.prependSegment(
+                new Reporting.IndexSegment(itemTuple.getFirst()));
+              return error;
+            }));
+  }
+
+  /**
+   * Verify that {@code that} is a JSON-able object with valid keys.
+   */
+  private static Stream<Reporting.Error> verifyJsonObjectBy_ShortKey(
+    ObjectNode that) {
+    return Stream.<Reporting.Error>concat(
+      Verification.verifyJsonObject(that),
+      Verification.streamOfFieldNames(that)
+        .flatMap(key ->
+          Verification.verifyShortKey(key)
+            .map(error -> {
+              error.prependSegment(new Reporting.KeySegment(key));
+              return error;
+            })));
   }
 
   private static class _Pair<A, B> {

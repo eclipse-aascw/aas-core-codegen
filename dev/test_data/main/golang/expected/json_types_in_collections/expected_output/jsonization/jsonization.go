@@ -436,6 +436,8 @@ func somethingFromMapWithoutDispatch(
 	var theTupleWithJson ourcommon.Tuple4[string, ourtypes.JsonValue, ourtypes.JsonArray, ourtypes.JsonObject]
 	var theOptionalObjects []ourtypes.JsonObject
 	var theOptionalObject ourtypes.JsonObject
+	var theNonEmptyKeyObjects []ourtypes.JsonObject
+	var theShortKeyObjects []ourtypes.JsonObject
 
 	foundValues := false
 	foundTupleWithJson := false
@@ -461,6 +463,12 @@ func somethingFromMapWithoutDispatch(
 
 		case "optionalObject":
 			theOptionalObject, err = JsonObjectFromJsonable(v)
+
+		case "nonEmptyKeyObjects":
+			theNonEmptyKeyObjects, err = parseArray(v, JsonObjectFromJsonable)
+
+		case "shortKeyObjects":
+			theShortKeyObjects, err = parseArray(v, JsonObjectFromJsonable)
 
 		default:
 			err = newDeserializationError(
@@ -501,6 +509,12 @@ func somethingFromMapWithoutDispatch(
 	)
 	result.SetOptionalObject(
 		theOptionalObject,
+	)
+	result.SetNonEmptyKeyObjects(
+		theNonEmptyKeyObjects,
+	)
+	result.SetShortKeyObjects(
+		theShortKeyObjects,
 	)
 
 	return
@@ -999,6 +1013,26 @@ func somethingToMap(
 		result["optionalObject"], err = JsonValueToJsonable(that.OptionalObject())
 		if err != nil {
 			mustSerializationError(err).prependName("OptionalObject()")
+			return
+		}
+	}
+
+	if that.NonEmptyKeyObjects() != nil {
+		result["nonEmptyKeyObjects"], err = serializeArray(
+			that.NonEmptyKeyObjects(), jsonAbleToJsonable[ourtypes.JsonObject],
+		)
+		if err != nil {
+			mustSerializationError(err).prependName("NonEmptyKeyObjects()")
+			return
+		}
+	}
+
+	if that.ShortKeyObjects() != nil {
+		result["shortKeyObjects"], err = serializeArray(
+			that.ShortKeyObjects(), jsonAbleToJsonable[ourtypes.JsonObject],
+		)
+		if err != nil {
+			mustSerializationError(err).prependName("ShortKeyObjects()")
 			return
 		}
 	}

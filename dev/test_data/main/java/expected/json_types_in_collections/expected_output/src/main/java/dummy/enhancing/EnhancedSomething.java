@@ -73,8 +73,36 @@ public class EnhancedSomething<EnhancementT>
     instance.setOptionalObject(optionalObject);
   }
 
+  @Override
+  public Optional<List<ObjectNode>> getNonEmptyKeyObjects() {
+    return instance.getNonEmptyKeyObjects();
+  }
+
+  @Override
+  public void setNonEmptyKeyObjects(List<ObjectNode> nonEmptyKeyObjects) {
+    instance.setNonEmptyKeyObjects(nonEmptyKeyObjects);
+  }
+
+  @Override
+  public Optional<List<ObjectNode>> getShortKeyObjects() {
+    return instance.getShortKeyObjects();
+  }
+
+  @Override
+  public void setShortKeyObjects(List<ObjectNode> shortKeyObjects) {
+    instance.setShortKeyObjects(shortKeyObjects);
+  }
+
   public Iterable<ObjectNode> overOptionalObjectsOrEmpty() {
     return instance.overOptionalObjectsOrEmpty();
+  }
+
+  public Iterable<ObjectNode> overNonEmptyKeyObjectsOrEmpty() {
+    return instance.overNonEmptyKeyObjectsOrEmpty();
+  }
+
+  public Iterable<ObjectNode> overShortKeyObjectsOrEmpty() {
+    return instance.overShortKeyObjectsOrEmpty();
   }
 
   public ObjectNode optionalObjectOrDefault() {

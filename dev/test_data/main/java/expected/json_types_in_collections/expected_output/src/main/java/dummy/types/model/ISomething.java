@@ -33,6 +33,14 @@ public interface ISomething extends IClass {
 
   void setOptionalObject(ObjectNode optionalObject);
 
+  Optional<List<ObjectNode>> getNonEmptyKeyObjects();
+
+  void setNonEmptyKeyObjects(List<ObjectNode> nonEmptyKeyObjects);
+
+  Optional<List<ObjectNode>> getShortKeyObjects();
+
+  void setShortKeyObjects(List<ObjectNode> shortKeyObjects);
+
   /**
    * Return {@link #getOptionalObject()} if set, or the one from the tuple.
    */
@@ -42,6 +50,16 @@ public interface ISomething extends IClass {
    * Iterate over optionalObjects, if set, and otherwise return an empty enumerable.
    */
   Iterable<ObjectNode> overOptionalObjectsOrEmpty();
+
+  /**
+   * Iterate over nonEmptyKeyObjects, if set, and otherwise return an empty enumerable.
+   */
+  Iterable<ObjectNode> overNonEmptyKeyObjectsOrEmpty();
+
+  /**
+   * Iterate over shortKeyObjects, if set, and otherwise return an empty enumerable.
+   */
+  Iterable<ObjectNode> overShortKeyObjectsOrEmpty();
 }
 
 /*

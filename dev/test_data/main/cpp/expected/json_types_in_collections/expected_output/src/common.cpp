@@ -14060,6 +14060,65 @@ std::wstring Utf8ToWstring(const std::string& utf8_text) {
   return Utf8ToWstring(&(utf8_text[0]), utf8_text.size());
 }
 
+namespace {
+
+// NOTE (mristin):
+// The type wchar_t is a UTF-16 code unit on Windows, where a character beyond
+// the Basic Multilingual Plane takes two of them (a surrogate pair). On the other
+// platforms, wchar_t is a UTF-32 code unit, so that each character takes exactly
+// one wchar_t.
+#if WCHAR_MAX <= 0xFFFF
+/**
+ * Check whether a surrogate pair starts at \p offset in \p text.
+ */
+bool IsSurrogatePairAt(const std::wstring& text, size_t offset) {
+  return (
+    offset + 1 < text.size()
+    && text[offset] >= 0xD800
+    && text[offset] <= 0xDBFF
+    && text[offset + 1] >= 0xDC00
+    && text[offset + 1] <= 0xDFFF
+  );
+}
+
+/**
+ * Count the characters of \p text between \p start_offset and
+ * \p end_offset, both in wchar_t's.
+ */
+size_t CountCharacters(
+  const std::wstring& text,
+  size_t start_offset,
+  size_t end_offset
+) {
+  size_t count = 0;
+  size_t offset = start_offset;
+  while (offset < end_offset) {
+    offset += IsSurrogatePairAt(text, offset) ? 2 : 1;
+    ++count;
+  }
+
+  return count;
+}
+#else
+/**
+ * Count the characters of a text between \p start_offset and
+ * \p end_offset, both in wchar_t's.
+ */
+size_t CountCharacters(
+  const std::wstring&,
+  size_t start_offset,
+  size_t end_offset
+) {
+  return end_offset - start_offset;
+}
+#endif
+
+}  // namespace
+
+size_t LenStr(const std::wstring& text) {
+  return CountCharacters(text, 0, text.size());
+}
+
 bool IsSafeInteger(int64_t value) {
   return (
     -9007199254740991LL <= value

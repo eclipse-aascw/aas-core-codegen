@@ -94,6 +94,18 @@ type ISomething interface {
 		value JsonObject,
 	);
 
+	NonEmptyKeyObjects() []JsonObject;
+
+	SetNonEmptyKeyObjects(
+		value []JsonObject,
+	);
+
+	ShortKeyObjects() []JsonObject;
+
+	SetShortKeyObjects(
+		value []JsonObject,
+	);
+
 	// Return [ISomething.OptionalObject] if set, or the one from the tuple.
 	OptionalObjectOrDefault() JsonObject;
 }
@@ -116,6 +128,8 @@ type Something struct {
 	tupleWithJson ourcommon.Tuple4[string, JsonValue, JsonArray, JsonObject]
 	optionalObjects []JsonObject
 	optionalObject JsonObject
+	nonEmptyKeyObjects []JsonObject
+	shortKeyObjects []JsonObject
 }
 
 func (s *Something) Values(
@@ -160,6 +174,28 @@ func (s *Something) SetOptionalObject(
 	value JsonObject,
 ) {
 	s.optionalObject = value
+}
+
+func (s *Something) NonEmptyKeyObjects(
+) []JsonObject {
+	return s.nonEmptyKeyObjects
+}
+
+func (s *Something) SetNonEmptyKeyObjects(
+	value []JsonObject,
+) {
+	s.nonEmptyKeyObjects = value
+}
+
+func (s *Something) ShortKeyObjects(
+) []JsonObject {
+	return s.shortKeyObjects
+}
+
+func (s *Something) SetShortKeyObjects(
+	value []JsonObject,
+) {
+	s.shortKeyObjects = value
 }
 
 func (s *Something) ModelType(
@@ -229,6 +265,8 @@ func NewSomething(
 		tupleWithJson: tupleWithJson,
 		optionalObjects: nil,
 		optionalObject: nil,
+		nonEmptyKeyObjects: nil,
+		shortKeyObjects: nil,
 	}
 }
 

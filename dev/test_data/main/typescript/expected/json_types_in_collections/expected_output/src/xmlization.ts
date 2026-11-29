@@ -521,6 +521,8 @@ function parseSomethingFromSequence(
   let theTupleWithJson: [string, OurTypes.JsonValue, OurTypes.JsonArray, OurTypes.JsonObject] | null = null;
   let theOptionalObjects: Array<OurTypes.JsonObject> | null = null;
   let theOptionalObject: OurTypes.JsonObject | null = null;
+  let theNonEmptyKeyObjects: Array<OurTypes.JsonObject> | null = null;
+  let theShortKeyObjects: Array<OurTypes.JsonObject> | null = null;
 
   const className = OurTypes.Something.name;
 
@@ -606,6 +608,38 @@ function parseSomethingFromSequence(
         break;
       }
 
+      case "nonEmptyKeyObjects": {
+        if (theNonEmptyKeyObjects !== null) {
+          propertyError = duplicatePropertyError(propertyLocalName);
+          break;
+        }
+
+        const parsed = parseElementContent(
+          cursor,
+          propertyLocalName,
+          parse_ListOf_jsonObject
+        );
+        propertyError = parsed.error;
+        theNonEmptyKeyObjects = parsed.value;
+        break;
+      }
+
+      case "shortKeyObjects": {
+        if (theShortKeyObjects !== null) {
+          propertyError = duplicatePropertyError(propertyLocalName);
+          break;
+        }
+
+        const parsed = parseElementContent(
+          cursor,
+          propertyLocalName,
+          parse_ListOf_jsonObject
+        );
+        propertyError = parsed.error;
+        theShortKeyObjects = parsed.value;
+        break;
+      }
+
       default: {
         propertyError = new DeserializationError(
           `Unexpected XML property: ${propertyLocalName}`
@@ -641,7 +675,9 @@ function parseSomethingFromSequence(
     theValues,
     theTupleWithJson,
     theOptionalObjects,
-    theOptionalObject
+    theOptionalObject,
+    theNonEmptyKeyObjects,
+    theShortKeyObjects
   );
   return new OurCommon.Either<OurTypes.Something, DeserializationError>(
     instance,
@@ -682,6 +718,18 @@ function writeSomethingAsSequence(
     "optionalObject",
     that.optionalObject,
     write_jsonObject
+  );
+  writeOptionalProperty(
+    parts,
+    "nonEmptyKeyObjects",
+    that.nonEmptyKeyObjects,
+    write_ListOf_jsonObject
+  );
+  writeOptionalProperty(
+    parts,
+    "shortKeyObjects",
+    that.shortKeyObjects,
+    write_ListOf_jsonObject
   );
 }
 

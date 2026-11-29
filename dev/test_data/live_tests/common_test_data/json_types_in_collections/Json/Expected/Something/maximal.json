@@ -43,5 +43,15 @@
       "two"
     ],
     "z": "last"
-  }
+  },
+  "nonEmptyKeyObjects": [
+    {
+      "long": 1.5
+    }
+  ],
+  "shortKeyObjects": [
+    {
+      "abc": "x"
+    }
+  ]
 }

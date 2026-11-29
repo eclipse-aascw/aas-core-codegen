@@ -55,6 +55,82 @@ class TestSomething(unittest.TestCase):
 
             tests.common.record_or_check(expected_path, got_text)
 
+    def test_over_non_empty_key_objects_or_empty_against_recorded(self) -> None:
+        for minimal_or_maximal in ["minimal", "maximal"]:
+            instance = tests.common_xmlization.must_load(
+                pathlib.Path(
+                    tests.common.TEST_DATA_DIR
+                    / "Xml"
+                    / "Expected"
+                    / 'something'
+                    / f"{minimal_or_maximal}.xml"
+                )
+            )
+
+            assert isinstance(
+                instance,
+                our_types.Something
+            )
+
+            log = [
+                tests.common.trace(
+                    [
+                        tests.common.trace_json(item)
+                        for item in instance.over_non_empty_key_objects_or_empty()
+                    ]
+                )
+            ]
+
+            got_text = tests.common.trace_log_as_text_file_content(log)
+
+            expected_path = pathlib.Path(
+                tests.common.TEST_DATA_DIR
+                / "test_over_X_or_empty"
+                / 'something'
+                / f"on_{minimal_or_maximal}.xml"
+                / 'over_non_empty_key_objects_or_empty.trace'
+            )
+
+            tests.common.record_or_check(expected_path, got_text)
+
+    def test_over_short_key_objects_or_empty_against_recorded(self) -> None:
+        for minimal_or_maximal in ["minimal", "maximal"]:
+            instance = tests.common_xmlization.must_load(
+                pathlib.Path(
+                    tests.common.TEST_DATA_DIR
+                    / "Xml"
+                    / "Expected"
+                    / 'something'
+                    / f"{minimal_or_maximal}.xml"
+                )
+            )
+
+            assert isinstance(
+                instance,
+                our_types.Something
+            )
+
+            log = [
+                tests.common.trace(
+                    [
+                        tests.common.trace_json(item)
+                        for item in instance.over_short_key_objects_or_empty()
+                    ]
+                )
+            ]
+
+            got_text = tests.common.trace_log_as_text_file_content(log)
+
+            expected_path = pathlib.Path(
+                tests.common.TEST_DATA_DIR
+                / "test_over_X_or_empty"
+                / 'something'
+                / f"on_{minimal_or_maximal}.xml"
+                / 'over_short_key_objects_or_empty.trace'
+            )
+
+            tests.common.record_or_check(expected_path, got_text)
+
 
 if __name__ == "__main__":
     unittest.main()

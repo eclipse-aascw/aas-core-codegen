@@ -84,6 +84,28 @@ func (es *enhancedSomething[E]) SetOptionalObject(
 	es.instance.SetOptionalObject(value)
 }
 
+func (es *enhancedSomething[E]) NonEmptyKeyObjects(
+) []ourtypes.JsonObject {
+	return es.instance.NonEmptyKeyObjects()
+}
+
+func (es *enhancedSomething[E]) SetNonEmptyKeyObjects(
+	value []ourtypes.JsonObject,
+) {
+	es.instance.SetNonEmptyKeyObjects(value)
+}
+
+func (es *enhancedSomething[E]) ShortKeyObjects(
+) []ourtypes.JsonObject {
+	return es.instance.ShortKeyObjects()
+}
+
+func (es *enhancedSomething[E]) SetShortKeyObjects(
+	value []ourtypes.JsonObject,
+) {
+	es.instance.SetShortKeyObjects(value)
+}
+
 func (s *enhancedSomething[E]) OptionalObjectOrDefault() ourtypes.JsonObject {
 	return s.instance.OptionalObjectOrDefault()
 }

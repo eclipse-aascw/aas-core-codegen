@@ -1,0 +1,21 @@
+{
+  "values": [
+    true
+  ],
+  "tupleWithJson": [
+    "hello",
+    42.5,
+    [
+      1.5,
+      2.5
+    ],
+    {
+      "a": "b"
+    }
+  ],
+  "nonEmptyKeyObjects": [
+    {
+      "": "an empty key violates Non_empty_key, but not Short_key"
+    }
+  ]
+}

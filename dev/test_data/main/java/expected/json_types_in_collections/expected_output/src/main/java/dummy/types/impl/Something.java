@@ -34,6 +34,10 @@ public class Something implements ISomething {
 
   private ObjectNode optionalObject;
 
+  private List<ObjectNode> nonEmptyKeyObjects;
+
+  private List<ObjectNode> shortKeyObjects;
+
   public Something(
     List<JsonNode> values,
     Tuple4<String, JsonNode, ArrayNode, ObjectNode> tupleWithJson) {
@@ -49,7 +53,9 @@ public class Something implements ISomething {
     List<JsonNode> values,
     Tuple4<String, JsonNode, ArrayNode, ObjectNode> tupleWithJson,
     List<ObjectNode> optionalObjects,
-    ObjectNode optionalObject) {
+    ObjectNode optionalObject,
+    List<ObjectNode> nonEmptyKeyObjects,
+    List<ObjectNode> shortKeyObjects) {
     this.values = Objects.requireNonNull(
       values,
       "Argument \"values\" must be non-null.");
@@ -58,6 +64,8 @@ public class Something implements ISomething {
       "Argument \"tupleWithJson\" must be non-null.");
     this.optionalObjects = optionalObjects;
     this.optionalObject = optionalObject;
+    this.nonEmptyKeyObjects = nonEmptyKeyObjects;
+    this.shortKeyObjects = shortKeyObjects;
   }
 
   @Override
@@ -104,12 +112,48 @@ public class Something implements ISomething {
     this.optionalObject = optionalObject;
   }
 
+  @Override
+  public Optional<List<ObjectNode>> getNonEmptyKeyObjects() {
+    return Optional.ofNullable(nonEmptyKeyObjects);
+  }
+
+  @Override
+  public void setNonEmptyKeyObjects(List<ObjectNode> nonEmptyKeyObjects) {
+    this.nonEmptyKeyObjects = nonEmptyKeyObjects;
+  }
+
+  @Override
+  public Optional<List<ObjectNode>> getShortKeyObjects() {
+    return Optional.ofNullable(shortKeyObjects);
+  }
+
+  @Override
+  public void setShortKeyObjects(List<ObjectNode> shortKeyObjects) {
+    this.shortKeyObjects = shortKeyObjects;
+  }
+
   /**
    * Iterate over {@link Something#optionalObjects}, if set,
    * and otherwise return an empty iterator.
    */
   public Iterable<ObjectNode> overOptionalObjectsOrEmpty() {
     return getOptionalObjects().orElseGet(Collections::emptyList);
+  }
+
+  /**
+   * Iterate over {@link Something#nonEmptyKeyObjects}, if set,
+   * and otherwise return an empty iterator.
+   */
+  public Iterable<ObjectNode> overNonEmptyKeyObjectsOrEmpty() {
+    return getNonEmptyKeyObjects().orElseGet(Collections::emptyList);
+  }
+
+  /**
+   * Iterate over {@link Something#shortKeyObjects}, if set,
+   * and otherwise return an empty iterator.
+   */
+  public Iterable<ObjectNode> overShortKeyObjectsOrEmpty() {
+    return getShortKeyObjects().orElseGet(Collections::emptyList);
   }
 
   /**
