@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-# Based on https://github.com/actions/starter-workflows/blob/main/ci/python-publish.yml
+# See https://docs.pypi.org/trusted-publishers/using-a-publisher/
 name: Publish to Pypi
 
 on:
@@ -13,28 +13,51 @@ on:
     branches:
       - '*/fixed-publishing-to-pypi'
       - '*/Publish-to-pypi'
-jobs:
-  deploy:
 
+# We split building and publishing into two jobs so that only the publish
+# job gets the OIDC token (``id-token: write``). The build runs arbitrary
+# code from the build backend and its dependencies, which should never be
+# able to mint a token that uploads to PyPI.
+jobs:
+  build:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v4
 
     - name: Set up Python
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v6
       with:
         python-version: '3.x'
 
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
-        pip install build setuptools wheel twine
+        pip install build
 
-    - name: Build and publish
-      env:
-        TWINE_USERNAME: "__token__"
-        TWINE_PASSWORD: ${{ secrets.PYPI_TOKEN }}
-      run: |
-        python -m build
-        twine upload dist/*
+    - name: Build
+      run: python -m build
+
+    - name: Upload distributions
+      uses: actions/upload-artifact@v4
+      with:
+        name: dist
+        path: dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+
+    permissions:
+      # Mandatory for trusted publishing
+      id-token: write
+
+    steps:
+    - name: Download distributions
+      uses: actions/download-artifact@v4
+      with:
+        name: dist
+        path: dist/
+
+    - name: Publish to PyPI
+      uses: pypa/gh-action-pypi-publish@release/v1
