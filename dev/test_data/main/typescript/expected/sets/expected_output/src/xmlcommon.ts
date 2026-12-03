@@ -430,8 +430,8 @@ function checkExpectedCloseTag(
 }
 
 /**
- * Read the next token from `cursor`, expecting it to be the closing XML
- * element named `expectedLocalName`, and consume it.
+ * Skip XML whitespace and comments, then consume the closing XML element
+ * named `expectedLocalName` from `cursor`.
  */
 export function consumeCloseTag(
   cursor: XmlCursor,
@@ -445,7 +445,18 @@ function consumeCloseTagInNamespace(
   expectedLocalName: string,
   expectedNamespace: string
 ): DeserializationError | null {
-  const closeTag = cursor.current();
+  let closeTag = cursor.current();
+  while (
+    closeTag instanceof CommentToken ||
+    (
+      (closeTag instanceof TextToken || closeTag instanceof CdataToken) &&
+      !/[^ \t\r\n]/.test(closeTag.text)
+    )
+  ) {
+    cursor.advance();
+    closeTag = cursor.current();
+  }
+
   if (!(closeTag instanceof CloseTagToken)) {
     return new DeserializationError(
       `Expected a closing element '${expectedLocalName}', ` +

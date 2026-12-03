@@ -11,7 +11,11 @@ from icontract import ensure
 
 from aas_core_codegen.common import Stripped
 from aas_core_codegen.typescript import common as typescript_common
-from aas_core_codegen.typescript.common import INDENT as I, INDENT2 as II
+from aas_core_codegen.typescript.common import (
+    INDENT as I,
+    INDENT2 as II,
+    INDENT3 as III,
+)
 
 
 # fmt: off
@@ -32,6 +36,7 @@ def generate() -> str:
         typescript_common.WARNING,
         Stripped(
             """\
+import * as OurXmlCommon from "../src/xmlcommon";
 import * as OurXmlization from "../src/xmlization";"""
         ),
         Stripped(
@@ -99,6 +104,28 @@ test("xmlization fails on empty XML", () => {{
 test("xmlization fails on non-XML text", () => {{
 {I}const instanceOrError = OurXmlization.fromXmlString("Definitely not XML");
 {I}expect(instanceOrError.error).not.toBeNull();
+}});"""
+        ),
+        Stripped(
+            f"""\
+test.each([
+{I}["XML whitespace and a comment", " \\t\\r\\n<!-- comment -->\\n", null],
+{I}["unexpected text", "extra", "text"],
+{I}["a non-breaking space", "&#xA0;", "text"],
+{I}["XML whitespace in CDATA", "<![CDATA[ ]]>", null],
+{I}["unexpected text in CDATA", "<![CDATA[extra]]>", "cdata"],
+])("xmlization handles %s before a closing tag", (_description, content, kind) => {{
+{I}const xml = `<root xmlns="${{OurXmlCommon.NAMESPACE}}">${{content}}</root>`;
+{I}const tokens = OurXmlCommon.tokenizeXml(xml).mustValue();
+{I}const cursor = new OurXmlCommon.XmlCursor(tokens);
+{I}OurXmlCommon.readRequiredRootOpenTag(cursor).mustValue();
+
+{I}const error = OurXmlCommon.consumeCloseTag(cursor, "root");
+{I}expect(error?.message ?? null).toBe(
+{II}kind === null
+{III}? null
+{III}: `Expected a closing element 'root', but got token kind: ${{kind}}`
+{I});
 }});"""
         ),
     ]
